@@ -14,7 +14,7 @@ export const profile = {
   ],
   "intro": "I\u2019m Harshit. I write software, ask a lot of questions, and tend to follow a good idea further than I originally planned. AI and cloud engineering are where much of that curiosity takes me. I care about making things useful, clear, and a pleasure to use.",
   "location": "St. John’s, Newfoundland & Labrador",
-  "email": "harshuuppala@gmail.com",
+  "email": "harshit.uppala.2@gmail.com",
   "links": {
     "linkedin": "https://www.linkedin.com/in/harshit-kumar-uppala-8b65271a5/",
     "github": "https://github.com/harshituppala"
@@ -37,12 +37,23 @@ export const education = [
     "school": "Memorial University of Newfoundland",
     "place": "Canada",
     "degree": "B.Sc. Computer Science · Minor in Business Administration",
-    "period": "Expected December 2026",
-    "score": "Final year"
+    "period": "Expected December 15, 2026",
+    "score": "GPA 3.5 / 4.0"
   }
 ];
 
-export const experience: { company: string; role: string; place: string; period: string; points: string[] }[] = [];
+export const experience: { company: string; role: string; place: string; period: string; points: string[] }[] = [
+  {
+    "company": "Zump (Rapido Ride)",
+    "role": "Software Development Intern",
+    "place": "St. John's, NL",
+    "period": "January 2025 – September 2025",
+    "points": [
+      "Contributed to surge-pricing algorithm development for a local ride-sharing and cab platform.",
+      "Worked on dynamic fare-adjustment pricing logic during periods of increased rider demand."
+    ]
+  }
+];
 
 export type Metric = { value: string; label: string };
 
@@ -266,10 +277,9 @@ export const achievements: Achievement[] = [
 export type Certification = { issuer: string; name: string; link?: string; status: 'Earned' | 'Exam scheduled' | 'Planned'; detail: string };
 
 export const certifications: Certification[] = [
- { issuer: 'AWS', name: 'AWS Certified Cloud Practitioner', status: 'Earned', detail: 'Passed. A foundation in cloud concepts, AWS services, security, and cloud economics.' },
+ { issuer: 'AWS', name: 'AWS Certified Solutions Architect – Associate', status: 'Earned', detail: 'Earned December 2026. Designing resilient, secure, high-performing, and cost-aware AWS architectures.' },
+ { issuer: 'AWS', name: 'AWS Certified Cloud Practitioner', status: 'Earned', detail: 'Earned. Foundation in AWS cloud architecture, security, core services, and cloud economics.' },
  { issuer: 'Claude Academy', name: 'Building effective human-agent teams (beta)', status: 'Earned', detail: 'Course completion badge issued November 12, 2026.', link: 'https://academy.claude.com/verify/e603a25ac97ee4d0fd1b0f1503fee136' },
- { issuer: 'AWS', name: 'AWS Certified Solutions Architect – Associate', status: 'Exam scheduled', detail: 'Preparing for the next step in designing resilient, secure, and cost-aware AWS architectures.' },
- { issuer: 'Anthropic', name: 'Claude Certified Architect – Foundations', status: 'Planned', detail: 'Planned certification in Claude solution architecture; target November 2026.' },
 ];
 
 export type Skill = { name: string; mono: string; note?: string };
@@ -295,6 +305,11 @@ export const skillCategories: SkillCategory[] = [
         "name": "SQL",
         "mono": "SQL",
         "note": "Used in projects"
+      },
+      {
+        "name": "C / C++",
+        "mono": "C++",
+        "note": "Coursework & systems"
       }
     ]
   },
@@ -304,19 +319,19 @@ export const skillCategories: SkillCategory[] = [
     "subtitle": "From source documents to reviewable answers",
     "skills": [
       {
-        "name": "RAG & retrieval",
+        "name": "RAG & hybrid search",
         "mono": "Rg",
-        "note": "In development"
+        "note": "BM25 + pgvector"
       },
       {
-        "name": "Structured outputs",
-        "mono": "{}",
-        "note": "In development"
-      },
-      {
-        "name": "LangGraph",
+        "name": "LangGraph & LangChain",
         "mono": "Lg",
         "note": "Used in projects"
+      },
+      {
+        "name": "PyTorch",
+        "mono": "Pt",
+        "note": "ML & experimentation"
       },
       {
         "name": "Evaluation",
@@ -360,7 +375,7 @@ export const skillCategories: SkillCategory[] = [
       {
         "name": "AWS architecture",
         "mono": "AWS",
-        "note": "Studying"
+        "note": "SAA Certified"
       },
       {
         "name": "Docker",
@@ -373,9 +388,9 @@ export const skillCategories: SkillCategory[] = [
         "note": "Used in projects"
       },
       {
-        "name": "CI/CD",
+        "name": "GitHub Actions CI/CD",
         "mono": "CI",
-        "note": "In development"
+        "note": "Used in projects"
       }
     ]
   },
