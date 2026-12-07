@@ -1,0 +1,51 @@
+name: Portfolio build and deployment
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: corepack enable && corepack prepare pnpm@11.25.0 --activate
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-static
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_DEPLOY_ROLE_ARN != '' && vars.PORTFOLIO_BUCKET != '' && vars.CLOUDFRONT_DISTRIBUTION_ID != ''
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: portfolio-static
+          path: dist
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+      - name: Publish assets and entry point
+        env:
+          PORTFOLIO_BUCKET: ${{ vars.PORTFOLIO_BUCKET }}
+        run: |
+          aws s3 sync dist/ "s3://$PORTFOLIO_BUCKET/" --exclude index.html --cache-control 'public,max-age=3600'
+          aws s3 cp dist/index.html "s3://$PORTFOLIO_BUCKET/index.html" --content-type 'text/html; charset=utf-8' --cache-control 'public,max-age=60'
+      - name: Refresh distribution
+        env:
+          DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/' '/index.html' '/social-preview.png' '/assets/Harshit_Uppala_Resume.pdf'
