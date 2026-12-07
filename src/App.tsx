@@ -227,7 +227,7 @@ export default function App() {
               <article className="education">
                 <p className="eyebrow">Memorial University of Newfoundland</p>
                 <h3>BSc, Computer Science</h3>
-                <p>Minor in Business Administration · GPA 3.5 / 4.0</p>
+                <p>Minor in Business Administration · CS Major GPA 3.5 / 4.0</p>
                 <p className="muted">
                   September 2022 to December 2026, expected
                 </p>
