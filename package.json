@@ -1,0 +1,26 @@
+{
+  "name": "harshit-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "format": "prettier --write src index.html *.json *.ts *.md .github/workflows/*.yml pnpm-workspace.yaml",
+    "format:check": "prettier --check src index.html *.json *.ts *.md .github/workflows/*.yml pnpm-workspace.yaml"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.20",
+    "@types/react-dom": "18.3.6",
+    "@vitejs/plugin-react": "4.4.1",
+    "prettier": "3.10.2",
+    "typescript": "5.8.3",
+    "vite": "6.3.5"
+  },
+  "packageManager": "pnpm@11.25.0"
+}
