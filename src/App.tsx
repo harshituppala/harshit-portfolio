@@ -77,9 +77,9 @@ export default function App() {
               <span>Evidence you can inspect.</span>
             </h1>
             <p className="intro">
-              I’m Harshit, a Computer Science student at Memorial University. My
-              work explores document review, AI evaluation and reliable service
-              workflows.
+              I’m Harshit, a Computer Science student at Memorial University
+              graduating December 15, 2026. I build full stack applications,
+              reproducible AI evaluation tools, and cloud backend workflows.
             </p>
             <p className="location">
               {profile.location}

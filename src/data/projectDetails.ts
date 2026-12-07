@@ -21,7 +21,7 @@ export const projectDetails: Record<
       "The repository includes backend, browser and PostgreSQL integration checks. Each saved report identifies the scope and revision it covers.",
     ],
     tradeoff:
-      "The hosted lab uses seeded fictional documents and temporary storage. Durable hosted storage, general contract accuracy and production adoption are not established.",
+      "The public demo runs an offline deterministic baseline on seeded records; full document uploads and optional Bedrock inference run in the local workbench.",
     report:
       "https://github.com/harshituppala/atlas-chaoslab/blob/main/docs/architecture.md",
   },
@@ -39,24 +39,24 @@ export const projectDetails: Record<
       "90 of 220 contradictions were labeled correctly. Another 49 were labeled entailment.",
     ],
     tradeoff:
-      "ContractNLI uses public NDA annotations that may appear in model training data. This is one documented benchmark run, not proof of unseen domain performance or a new general evaluation framework.",
+      "Results reflect one frozen benchmark run on public ContractNLI NDA annotations, measuring grounding accuracy on that corpus rather than general unseen domain performance.",
     report:
       "https://github.com/harshituppala/atlas-chaoslab/blob/main/docs/contractnli-evaluation.md",
   },
-  incidentdesk: {
+  "aperture-langgraph": {
     problem:
-      "After a payment release, checkout requests fail. A recovery proposal should identify the evidence, the allowed action and the result after approval.",
+      "Teams running Python LangGraph agents often copy provider API keys into local environment files and worker containers. Tailscale Aperture removes key sprawl through Tailscale identity, and its community recipes repository did not yet cover LangGraph.",
     approach: [
-      "Combine HTTP request traces, recent changes and service checks in one investigation.",
-      "Keep action policy separate from the explanation and require human approval.",
-      "Verify fresh traffic after a change and roll back when verification fails.",
+      "Authored a complete tool integration guide covering both ChatOpenAI (with Aperture's /v1 endpoint) and ChatAnthropic (with Aperture's root endpoint) using non secret placeholder keys.",
+      "Added Aperture config file grant examples, the required tailnet policy dst key warning, troubleshooting checks, and agent loop cost controls using recursion_limit and quotas.",
+      "Included a runnable two node StateGraph smoke test script (example_graph.py) referenced directly from the integration guide.",
     ],
     evidence: [
-      "The recorded release passed 41 tests on macOS and Linux.",
-      "Rules handled 10 development and 8 reserved incidents. The local Qwen2.5 model passed 7 of 10 and 6 of 8.",
+      "Passed Tailscale's repository validator with 0 issues found and 0 auto fixes required.",
+      "Passed all 26 repository validator tests, TypeScript checks, and Python syntax checks, committed with DCO sign off.",
     ],
     tradeoff:
-      "These are authored synthetic incidents. The measured model did not outperform the rules, and no production reliability claim follows from the lab.",
-    report: "https://github.com/harshituppala/incidentdesk",
+      "Open community Pull Request #15 awaiting maintainer CI approval and review; verification steps describe how to test against an Aperture deployment.",
+    report: "https://github.com/tailscale/aperture-recipes/pull/15",
   },
 };
