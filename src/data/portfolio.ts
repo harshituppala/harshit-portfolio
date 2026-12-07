@@ -1,9 +1,10 @@
 export const profile = {
   name: "Harshit Kumar Uppala",
+  shortName: "Harshit Uppala",
   location: "St. John's, Newfoundland and Labrador",
   email: "harshit.uppala.2@gmail.com",
   github: "https://github.com/harshituppala",
-  linkedin: "https://www.linkedin.com/in/harshit-kumar-uppala-8b65271a5/",
+  linkedin: "https://www.linkedin.com/in/harshit-uppala/",
   resume: "/assets/Harshit_Uppala_Resume.pdf",
 };
 
@@ -11,6 +12,7 @@ export type Project = {
   id: string;
   title: string;
   category: string;
+  metric: string;
   summary: string;
   result: string;
   stack: string[];
@@ -23,40 +25,43 @@ export const projects: Project[] = [
   {
     id: "atlas",
     title: "ATLAS",
-    category: "Document review",
+    category: "Full Stack Workbench",
+    metric: "FastAPI · Postgres Leases",
     summary:
-      "A review workbench that puts requirements, source evidence and human decisions in one place.",
+      "A document review workbench that brings requirements, source evidence, and human decisions into one structured workflow.",
     result:
-      "Database leases, transactional publication and version checks handle retries and concurrent reviews.",
+      "Database leases, transactional publication, and version checks safely handle retries and concurrent edits.",
     stack: ["Python", "FastAPI", "React", "TypeScript", "PostgreSQL"],
     source:
       "https://github.com/harshituppala/atlas-chaoslab/tree/main/src/atlas",
     demo: "https://atlas-review-lab.onrender.com",
     scope:
-      "The public demo uses fictional documents and an offline baseline. Private uploads and model credentials stay outside it.",
+      "Public demo runs on seeded fictional documents with an offline deterministic baseline.",
   },
   {
     id: "chaoslab",
     title: "CHAOSLAB",
-    category: "Evaluation and reproducibility",
+    category: "AI Evaluation",
+    metric: "2,091 Claims Replayed",
     summary:
-      "An evaluator that scores labels and source evidence separately, retaining incorrect and missing outputs.",
+      "A reproducible evaluation harness that scores model labels and source evidence separately while preserving every failure case.",
     result:
-      "On 2,091 ContractNLI claims, 77.5% label accuracy became 49.4% when the correct label and exact evidence set were both required.",
-    stack: ["Python", "pytest", "Amazon Bedrock", "JSONL replay"],
+      "Across 2,091 ContractNLI claims, 77.5% label accuracy dropped to 49.4% when both the label and exact evidence set were required.",
+    stack: ["Python", "pytest", "Amazon Bedrock", "JSONL Replay"],
     source:
       "https://github.com/harshituppala/atlas-chaoslab/tree/main/src/chaoslab",
     scope:
-      "One frozen test run on public NDA annotations using Claude Haiku 4.5. This measures that benchmark, not production contract accuracy.",
+      "Frozen benchmark run on public ContractNLI NDA annotations using Claude Haiku 4.5.",
   },
   {
     id: "aperture-langgraph",
     title: "Aperture LangGraph",
-    category: "Open source contribution",
+    category: "Open Source PR",
+    metric: "PR #15 · 26/26 Checks",
     summary:
-      "Community tool integration recipe and runnable verification graph routing LangGraph agents through Tailscale Aperture with zero local API keys.",
+      "Community tool integration guide and runnable verification graph routing LangGraph agents through Tailscale Aperture without local API keys.",
     result:
-      "Submitted as Pull Request #15 to tailscale/aperture-recipes, passing the repository validator (0 issues) and 26 automated tests.",
+      "Submitted as Pull Request #15 to tailscale/aperture-recipes, passing the repository validator with 0 issues and all 26 automated tests.",
     stack: [
       "Python",
       "LangGraph",
@@ -65,7 +70,7 @@ export const projects: Project[] = [
     ],
     source: "https://github.com/tailscale/aperture-recipes/pull/15",
     scope:
-      "Open community pull request covering ChatOpenAI and ChatAnthropic routing, tailnet grant examples, and recursion limit guidance.",
+      "Open community pull request covering ChatOpenAI and ChatAnthropic routing, grant examples, and loop controls.",
   },
 ];
 
@@ -81,12 +86,12 @@ export const experience = [
     ],
   },
   {
-    company: "Best Buy",
+    company: "Best Buy Canada",
     role: "Sales Advisor (Part time)",
-    period: "April 2026 to present; August 2024 to January 2025",
+    period: "April 2026 to Present · August 2024 to January 2025",
     place: "St. John's, NL",
     points: [
-      "Clarify customer needs and explain technical product differences in accessible language.",
+      "Advise customers on laptops, smart devices, and peripherals by translating technical specifications into clear practical recommendations.",
     ],
   },
   {
@@ -95,18 +100,23 @@ export const experience = [
     period: "February 2025 to December 2025",
     place: "St. John's, NL",
     points: [
-      "Supported wireless activations, upgrades and account changes, handled customer information and helped troubleshoot device and service issues.",
+      "Ranked as the second highest performing associate in the store while supporting wireless activations, upgrades, and account changes.",
+      "Troubleshot device and service issues clearly while maintaining accurate customer account records.",
     ],
   },
 ];
 
 export const skills = [
   {
+    id: "languages",
     title: "Languages",
-    items: ["Python", "TypeScript", "JavaScript", "SQL", "C and C++"],
+    subtitle: "Core programming & query",
+    items: ["Python", "TypeScript", "JavaScript", "SQL", "C", "C++"],
   },
   {
-    title: "Applications and systems",
+    id: "systems",
+    title: "Applications & Systems",
+    subtitle: "Web, APIs & infrastructure",
     items: [
       "React",
       "FastAPI",
@@ -119,38 +129,43 @@ export const skills = [
     ],
   },
   {
-    title: "AI and cloud",
+    id: "cloud",
+    title: "Cloud & Applied AI",
+    subtitle: "AWS architecture & agent workflows",
     items: [
+      "AWS Architecture",
+      "Amazon Bedrock",
       "LangGraph",
       "LangChain",
       "PyTorch",
-      "Amazon Bedrock",
-      "RAG",
-      "AWS architecture",
+      "RAG Pipelines",
     ],
   },
 ];
 
 export const certifications = [
   {
+    issuer: "AWS",
     name: "AWS Certified Solutions Architect, Associate",
-    detail: "Amazon Web Services. Earned December 2026.",
+    detail: "Amazon Web Services · Earned December 2026",
     link: "",
   },
   {
+    issuer: "AWS",
     name: "AWS Certified Cloud Practitioner",
-    detail:
-      "Amazon Web Services. Earned September 2026 (valid through September 2029).",
+    detail: "Amazon Web Services · Sep 2026 to Sep 2029",
     link: "https://www.credly.com/badges/051df663-9196-4aba-905b-3a3ed78246d7/linked_in_profile",
   },
   {
+    issuer: "Anthropic",
     name: "Building effective human agent teams (beta)",
-    detail: "Anthropic Claude Academy. Completed November 12, 2026.",
+    detail: "Anthropic Claude Academy · Completed November 12, 2026",
     link: "https://academy.claude.com/verify/e603a25ac97ee4d0fd1b0f1503fee136",
   },
   {
+    issuer: "MongoDB",
     name: "Building AI Agents with MongoDB",
-    detail: "MongoDB. Completed November 2026.",
+    detail: "MongoDB · Completed November 2026",
     link: "https://www.credly.com/badges/feb55f34-9f4a-4a50-9c68-bed52ae9161f/linked_in_profile",
   },
 ];
