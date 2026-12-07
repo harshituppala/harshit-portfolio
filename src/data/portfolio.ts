@@ -50,18 +50,22 @@ export const projects: Project[] = [
       "One frozen test run on public NDA annotations using Claude Haiku 4.5. This measures that benchmark, not production contract accuracy.",
   },
   {
-    id: "incidentdesk",
-    title: "IncidentDesk",
-    category: "Service recovery prototype",
+    id: "aperture-langgraph",
+    title: "Aperture LangGraph",
+    category: "Open source contribution",
     summary:
-      "Investigate a failing checkout, inspect correlated evidence and approve a bounded recovery with verification and rollback.",
+      "Community tool integration recipe and runnable verification graph routing LangGraph agents through Tailscale Aperture with zero local API keys.",
     result:
-      "In authored lab incidents, deterministic rules outperformed the local model. The rules remain the default.",
-    stack: ["Python", "HTTP services", "SQLite", "Docker"],
-    source: "https://github.com/harshituppala/incidentdesk",
-    demo: "https://incidentdesk-g6pp.onrender.com",
+      "Submitted as Pull Request #15 to tailscale/aperture-recipes, passing the repository validator (0 issues) and 26 automated tests.",
+    stack: [
+      "Python",
+      "LangGraph",
+      "Tailscale Aperture",
+      "OpenAI / Anthropic SDK",
+    ],
+    source: "https://github.com/tailscale/aperture-recipes/pull/15",
     scope:
-      "A synthetic operational lab. The hosted demo runs deterministic rules, with temporary session state.",
+      "Open community pull request covering ChatOpenAI and ChatAnthropic routing, tailnet grant examples, and recursion limit guidance.",
   },
 ];
 
@@ -72,13 +76,13 @@ export const experience = [
     period: "January 2025 to September 2025",
     place: "St. John's, NL",
     points: [
-      "Contributed to surge pricing algorithm development for a local ride sharing and cab platform.",
-      "Worked on pricing logic for fare adjustments during periods of increased rider demand.",
+      "Contributed to dynamic surge pricing algorithm development and fare adjustment logic responding to fluctuations in local ride demand.",
+      "Contributed to iOS mobile application development for the local ride sharing and cab platform.",
     ],
   },
   {
     company: "Best Buy",
-    role: "Sales Advisor",
+    role: "Sales Advisor (Part time)",
     period: "April 2026 to present; August 2024 to January 2025",
     place: "St. John's, NL",
     points: [
@@ -87,7 +91,7 @@ export const experience = [
   },
   {
     company: "OSL Retail Services",
-    role: "Wireless Sales Associate",
+    role: "Wireless Sales Associate (Part time)",
     period: "February 2025 to December 2025",
     place: "St. John's, NL",
     points: [
@@ -135,12 +139,18 @@ export const certifications = [
   },
   {
     name: "AWS Certified Cloud Practitioner",
-    detail: "Amazon Web Services. Earned.",
-    link: "",
+    detail:
+      "Amazon Web Services. Earned September 2026 (valid through September 2029).",
+    link: "https://www.credly.com/badges/051df663-9196-4aba-905b-3a3ed78246d7/linked_in_profile",
   },
   {
     name: "Building effective human agent teams (beta)",
-    detail: "Claude Academy. Completed November 12, 2026.",
+    detail: "Anthropic Claude Academy. Completed November 12, 2026.",
     link: "https://academy.claude.com/verify/e603a25ac97ee4d0fd1b0f1503fee136",
+  },
+  {
+    name: "Building AI Agents with MongoDB",
+    detail: "MongoDB. Completed November 2026.",
+    link: "https://www.credly.com/badges/feb55f34-9f4a-4a50-9c68-bed52ae9161f/linked_in_profile",
   },
 ];
