@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  The IAM role the portfolio's deploy job assumes through GitHub OIDC. It can
+  upload to the site bucket and refresh the CloudFront distribution, nothing
+  else. The account's GitHub identity provider already exists (created by the
+  Ask Harshit bootstrap stack).
+
+Parameters:
+  OidcProviderArn:
+    Type: String
+    Default: arn:aws:iam::594366804471:oidc-provider/token.actions.githubusercontent.com
+  GitHubRepo:
+    Type: String
+    Default: harshituppala/harshit-portfolio
+  GitHubRepoWithIds:
+    Type: String
+    Default: harshituppala@157230590/harshit-portfolio@1102652449
+    Description: The same repository the way GitHub writes it in OIDC tokens now.
+  BucketName:
+    Type: String
+    Default: harshit-uppala-portfolio-2026-c8mx
+  DistributionId:
+    Type: String
+    Default: E2HV8BRPP908X0
+
+Resources:
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: harshit-portfolio-github-deploy
+      Description: Assumed by the portfolio's deploy job in GitHub Actions.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Ref OidcProviderArn
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubRepoWithIds}:environment:production
+                  - !Sub repo:${GitHubRepo}:environment:production
+      Policies:
+        - PolicyName: publish-portfolio
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ListSite
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub arn:aws:s3:::${BucketName}
+              - Sid: WriteSite
+                Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource: !Sub arn:aws:s3:::${BucketName}/*
+              - Sid: RefreshCdn
+                Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub arn:aws:cloudfront::${AWS::AccountId}:distribution/${DistributionId}
+
+Outputs:
+  DeployRoleArn:
+    Description: Set as the repository variable AWS_DEPLOY_ROLE_ARN.
+    Value: !GetAtt DeployRole.Arn
