@@ -117,6 +117,12 @@ export function AskHarshit({
     );
   }
 
+  function update(id: number, changes: Partial<Exchange>) {
+    setExchanges((list) =>
+      list.map((e) => (e.id === id ? { ...e, ...changes } : e)),
+    );
+  }
+
   async function submit(raw: string, replaceId?: number) {
     const question = raw.trim().slice(0, MAX_QUESTION_LENGTH);
     if (!question || busy) return;
@@ -134,21 +140,11 @@ export function AskHarshit({
     pending.current = controller;
     try {
       const reply = await transport(question, past, controller.signal);
-      setExchanges((list) =>
-        list.map(
-          (e): Exchange =>
-            e.id === id ? { ...e, state: "answered", reply } : e,
-        ),
-      );
+      update(id, { state: "answered", reply });
     } catch (error) {
       if (controller.signal.aborted) return;
       const failure = error instanceof AskError ? error.kind : "network";
-      setExchanges((list) =>
-        list.map(
-          (e): Exchange =>
-            e.id === id ? { ...e, state: "failed", failure } : e,
-        ),
-      );
+      update(id, { state: "failed", failure });
     } finally {
       if (pending.current === controller) pending.current = null;
     }
