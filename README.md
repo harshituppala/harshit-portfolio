@@ -20,10 +20,10 @@ pnpm build
 pnpm preview --host 127.0.0.1
 ```
 
-The static output is in `dist/`. Project content lives in `src/data/portfolio.ts` and `src/data/projectDetails.ts`. The résumé PDF and social preview are in `public/`. The résumé source is retained in `resume/`.
+The static output is in `dist/`. Project content lives in `src/data/portfolio.ts`. The résumé PDF and social preview are in `public/`. The résumé source is retained in `resume/`.
 
 ## Publication checks
 
-Check the desktop and mobile layout, case study dialog and keyboard focus, source and demo links, résumé download, visible email and copy fallback. Keep results scoped to their recorded benchmark. Do not present a planned feature or a historical passing report as a current deployed capability.
+Check the desktop and mobile layout, project details and keyboard focus, source and demo links, résumé download, visible email and copy fallback. Keep results scoped to their recorded benchmark. Do not present a planned feature or a historical passing report as a current deployed capability.
 
 CI builds the root app. The optional deployment workflow uses an existing AWS role, S3 bucket and CloudFront distribution supplied through repository variables and the production environment. It does not create infrastructure. See [deployment](DEPLOYMENT.md).
