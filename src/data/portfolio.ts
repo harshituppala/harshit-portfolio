@@ -8,9 +8,9 @@ export const profile = {
   resume: "/assets/Harshit_Uppala_Resume.pdf",
 };
 
-// Each project owns one house colour on the page, taken from the painted
-// row houses of downtown St. John's.
-export type House = "red" | "ochre" | "blue" | "moss";
+// Each project keeps one accent from the St. John's palette. It only colours
+// the one mark in the project's diagram that carries the point.
+export type Accent = "red" | "ochre" | "blue" | "moss";
 
 export type ProjectLink = { label: string; href: string };
 
@@ -18,8 +18,10 @@ export type Project = {
   id: string;
   title: string;
   shortTitle: string;
-  house: House;
+  accent: Accent;
   kind: string;
+  // One plain sentence a recruiter can read in five seconds.
+  plain: string;
   summary: string;
   finding: string;
   details: string[];
@@ -33,8 +35,10 @@ export const projects: Project[] = [
     id: "chaoslab",
     title: "CHAOSLAB",
     shortTitle: "CHAOSLAB",
-    house: "red",
+    accent: "red",
     kind: "AI evaluation harness",
+    plain:
+      "Tests whether an AI model's answers are backed by the evidence it cites.",
     summary:
       "Checks two things separately: whether a model's answer is right, and whether the evidence it cites actually supports that answer.",
     finding:
@@ -63,8 +67,10 @@ export const projects: Project[] = [
     id: "zerosheet",
     title: "ZeroSheet",
     shortTitle: "ZeroSheet",
-    house: "ochre",
+    accent: "ochre",
     kind: "Payments ledger",
+    plain:
+      "A payments ledger that still balances to $0.00 when many payments hit it at once.",
     summary:
       "A double-entry ledger with fraud rules and chargeback handling, built around one invariant: after any amount of concurrent traffic, the books still balance to $0.00.",
     finding:
@@ -85,8 +91,10 @@ export const projects: Project[] = [
     id: "mcp-proxy",
     title: "mcp-proxy",
     shortTitle: "mcp-proxy",
-    house: "blue",
+    accent: "blue",
     kind: "Security gateway for AI agents",
+    plain:
+      "Controls what AI agents are allowed to do with a company's internal tools.",
     summary:
       "Sits between AI agents and internal tools, and decides what each tool call is allowed to do before it reaches a database or payment API.",
     finding:
@@ -107,8 +115,10 @@ export const projects: Project[] = [
     id: "aperture",
     title: "Tailscale Aperture",
     shortTitle: "Aperture",
-    house: "moss",
+    accent: "moss",
     kind: "Open source contribution",
+    plain:
+      "A guide, sent as a pull request to Tailscale, for running LangGraph agents without copying API keys onto every machine.",
     summary:
       "An integration guide for routing LangGraph agents through Tailscale Aperture, so teams stop copying provider API keys onto every machine that runs an agent.",
     finding:
@@ -172,7 +182,20 @@ export const skills = [
   {
     id: "languages",
     title: "Languages",
-    items: ["Python", "TypeScript", "JavaScript", "SQL", "C", "C++"],
+    items: ["Python", "Java", "TypeScript", "JavaScript", "SQL", "C", "C++"],
+  },
+  {
+    id: "cloud",
+    title: "Cloud, AI and agents",
+    items: [
+      "AWS",
+      "Terraform",
+      "Amazon Bedrock",
+      "LangGraph",
+      "LangChain",
+      "PyTorch",
+      "RAG pipelines",
+    ],
   },
   {
     id: "systems",
@@ -186,19 +209,6 @@ export const skills = [
       "Linux",
       "GitHub Actions",
       "pytest",
-    ],
-  },
-  {
-    id: "cloud",
-    title: "Cloud and applied AI",
-    items: [
-      "AWS",
-      "Terraform",
-      "Amazon Bedrock",
-      "LangGraph",
-      "LangChain",
-      "PyTorch",
-      "RAG pipelines",
     ],
   },
 ];
