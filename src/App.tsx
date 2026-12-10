@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { isMock } from "./ask/client";
-import { HARSHIT } from "./ask/voices";
 import { AskHarshit } from "./components/AskHarshit";
 import {
   BeamCanvas,
@@ -114,11 +113,7 @@ export default function App() {
               </p>
             </div>
 
-            <AskHarshit
-              email={profile.email}
-              voice={HARSHIT}
-              onSignal={setSignal}
-            />
+            <AskHarshit email={profile.email} onSignal={setSignal} />
 
             <p className="hero-privacy">
               {isMock
