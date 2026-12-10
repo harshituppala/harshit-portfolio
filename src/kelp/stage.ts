@@ -50,6 +50,15 @@ const HOME = new THREE.Vector3(-0.5, 0, 0.5);
 const HOME_HEADING = -0.2;
 const MOUND = new THREE.Vector3(0.6, 0, -0.95);
 const LEDGE_RADIUS = 1.55;
+const SEA_LEVEL = -2.9;
+// How far below the waterline Kelp sits while it floats.
+const FLOAT_DEPTH = 0.4;
+
+function waveHeight(x: number, z: number, t: number) {
+  return (
+    Math.sin(x * 0.7 + t * 0.9) * 0.06 + Math.cos(z * 0.9 - t * 0.7) * 0.05
+  );
+}
 
 function mulberry32(seed: number) {
   let a = seed;
@@ -851,6 +860,20 @@ export function createStage(
       yaw: number;
     },
     friendAt: 14,
+    // On the ledge, in the air, or out on the water.
+    place: "ledge" as "ledge" | "air" | "water",
+    flight: null as null | {
+      from: THREE.Vector3;
+      to: THREE.Vector3;
+      at: number;
+      length: number;
+      landOn: "ledge" | "water";
+      face: number | null;
+    },
+    paddleTo: null as THREE.Vector3 | null,
+    diveAt: -10,
+    nextDive: 0,
+    swimSince: 0,
   };
 
   function headingTowards(target: THREE.Vector3, from: THREE.Vector3) {
@@ -867,12 +890,48 @@ export function createStage(
     }
     if (still) {
       kelp.root.position.copy(flat);
+      state.place = "ledge";
       state.walkTo = null;
       if (face !== null) state.heading = state.headingTarget = face;
       return;
     }
+    if (state.place !== "ledge") {
+      fly(flat, "ledge", face);
+      return;
+    }
     state.walkTo = flat;
     state.faceWhenThere = face;
+  }
+
+  // Off the ledge and down to the water, or back up again, in an arc.
+  function fly(
+    to: THREE.Vector3,
+    landOn: "ledge" | "water",
+    face: number | null,
+  ) {
+    const from = kelp.root.position.clone();
+    state.walkTo = null;
+    state.paddleTo = null;
+    state.flight = {
+      from,
+      to: to.clone(),
+      at: state.clock,
+      length: 1.2 + from.distanceTo(to) * 0.22,
+      landOn,
+      face,
+    };
+    state.place = "air";
+  }
+
+  function swimTo(point: THREE.Vector3) {
+    const to = point.clone().setY(SEA_LEVEL - FLOAT_DEPTH);
+    if (still) {
+      kelp.root.position.copy(to);
+      state.place = "water";
+      return;
+    }
+    if (state.place === "water") state.paddleTo = to;
+    else if (state.place === "ledge") fly(to, "water", null);
   }
 
   function setMood(mood: KelpMood, beat: number) {
@@ -883,6 +942,7 @@ export function createStage(
     if (!fresh) return;
     state.fidget = null;
     if (mood === "thinking") {
+      // Wherever Kelp is, even out on the water, it heads for the burrow.
       walk(burrowStand, headingTowards(MOUND, burrowStand));
     } else if (mood === "found" || mood === "empty" || mood === "declined") {
       if (was === "thinking") walk(HOME, HOME_HEADING);
@@ -961,7 +1021,13 @@ export function createStage(
     );
     if (raycaster.intersectObjects(kelp.parts, true).length) return "kelp";
     const ground = raycaster.intersectObject(habitat.ledge, false)[0];
-    if (ground && ground.point.y > -0.05) return ground.point;
+    if (ground) return ground.point.y > -0.05 ? ground.point : null;
+    const water = raycaster.intersectObject(habitat.sea, false)[0];
+    if (water) {
+      const out = Math.hypot(water.point.x, water.point.z);
+      // Close enough to see, and clear of the foot of the cliff.
+      if (out > 3 && out < 8) return { swim: water.point };
+    }
     return null;
   }
   function onDown(event: PointerEvent) {
@@ -977,7 +1043,10 @@ export function createStage(
     if (moved > 6) return;
     const hit = pointerHit(event);
     if (hit === "kelp") poke();
-    else if (hit && state.mood !== "thinking") {
+    else if (hit && "swim" in hit) {
+      if (state.mood !== "thinking") swimTo(hit.swim);
+      render();
+    } else if (hit && state.mood !== "thinking") {
       walk(hit, null);
       render();
     }
@@ -1019,9 +1088,84 @@ export function createStage(
     const t = state.clock;
     const root = kelp.root;
 
+    // Flying: an arc between the ledge and the water, wings going hard.
+    let flying = 0;
+    const flight = state.flight;
+    if (flight) {
+      const p = Math.min(1, (t - flight.at) / flight.length);
+      const smooth = p * p * (3 - 2 * p);
+      const top = Math.max(flight.from.y, flight.to.y) + 1.1;
+      const a = flight.from;
+      const b = flight.to;
+      const lift = 4 * smooth * (1 - smooth);
+      root.position.set(
+        a.x + (b.x - a.x) * smooth,
+        a.y + (b.y - a.y) * smooth + lift * (top - Math.max(a.y, b.y)),
+        a.z + (b.z - a.z) * smooth,
+      );
+      state.headingTarget = Math.atan2(b.x - a.x, b.z - a.z);
+      flying = Math.sin(p * Math.PI);
+      if (p >= 1) {
+        state.flight = null;
+        state.place = flight.landOn;
+        if (flight.landOn === "water") {
+          state.swimSince = t;
+          state.nextDive = t + 4 + Math.random() * 4;
+        } else if (flight.face !== null) {
+          state.headingTarget = flight.face;
+        }
+      }
+    }
+
+    // Swimming: paddle about, ride the waves, dive now and then, and fly
+    // home after a while.
+    let afloat = 0;
+    let underwater = 0;
+    if (state.place === "water") {
+      afloat = 1;
+      if (state.paddleTo) {
+        const gap = state.paddleTo.clone().sub(root.position).setY(0);
+        if (gap.length() < 0.05) state.paddleTo = null;
+        else {
+          state.headingTarget = Math.atan2(gap.x, gap.z);
+          root.position.addScaledVector(
+            gap.normalize(),
+            Math.min(gap.length(), 0.45 * dt),
+          );
+        }
+      }
+      if (t > state.nextDive && t - state.diveAt > 3) {
+        state.diveAt = t;
+        state.nextDive = t + 7 + Math.random() * 6;
+      }
+      const dive = t - state.diveAt;
+      if (dive >= 0 && dive < 2.4) {
+        // Down, a moment out of sight, then back up a little way along.
+        underwater =
+          dive < 0.5 ? dive / 0.5 : dive < 1.8 ? 1 : (2.4 - dive) / 0.6;
+        if (dive > 0.5 && dive < 1.8) {
+          const ahead = new THREE.Vector3(
+            Math.sin(state.heading),
+            0,
+            Math.cos(state.heading),
+          );
+          root.position.addScaledVector(ahead, 0.5 * dt);
+        }
+      }
+      const out = Math.hypot(root.position.x, root.position.z);
+      if (out < 3) root.position.multiplyScalar(3 / out);
+      root.position.y =
+        SEA_LEVEL -
+        FLOAT_DEPTH +
+        waveHeight(root.position.x, root.position.z, t) -
+        underwater * 1.4;
+      if (t - state.swimSince > 45 && state.mood !== "thinking")
+        walk(HOME, HOME_HEADING);
+    }
+
     // Walking: turn towards the spot, then waddle there.
     let waddle = 0;
-    if (state.walkTo) {
+    if (state.walkTo && state.place === "ledge") {
       const to = state.walkTo;
       const gap = to.clone().sub(root.position).setY(0);
       const distance = gap.length();
@@ -1054,7 +1198,8 @@ export function createStage(
     kelp.bob.rotation.z = waddle * Math.sin(state.walkPhase) * 0.09;
 
     // What Kelp's head is doing.
-    const atBurrow = state.mood === "thinking" && !state.walkTo;
+    const atBurrow =
+      state.mood === "thinking" && state.place === "ledge" && !state.walkTo;
     if (atBurrow) {
       state.yawTarget = 0;
       state.pitchTarget = 0.55 + Math.sin(t * 5) * 0.08;
@@ -1086,7 +1231,9 @@ export function createStage(
         : 0;
     kelp.jaw.rotation.x = ease(kelp.jaw.rotation.x, chatter, 30, dt);
     kelp.head.rotation.x = state.pitch;
-    kelp.bob.rotation.x = state.lean;
+    kelp.bob.rotation.x =
+      state.lean + flying * 1.15 + afloat * 0.3 + underwater * 1.1;
+    kelp.root.visible = underwater < 0.9;
 
     // Wings: folded, or a few quick flaps.
     const flap = t - state.flapAt;
@@ -1098,8 +1245,10 @@ export function createStage(
       state.fidget?.kind === "stretch"
         ? Math.sin(Math.min(1, (t - state.fidget.at) / 1.4) * Math.PI) * 0.9
         : 0;
-    kelp.wings[0].rotation.z = 0.1 + spread + stretch;
-    kelp.wings[1].rotation.z = -0.1 - spread;
+    const beat =
+      flying > 0 ? (0.6 + Math.sin(t * 24) * 0.9) * Math.min(1, flying * 3) : 0;
+    kelp.wings[0].rotation.z = 0.1 + spread + stretch + beat;
+    kelp.wings[1].rotation.z = -0.1 - spread - beat;
 
     kelp.note.visible =
       state.mood === "found" && (still || t < state.noteUntil);
@@ -1150,10 +1299,7 @@ export function createStage(
     for (let i = 0; i < seaPosition.count; i++) {
       const x = base[i * 3];
       const z = base[i * 3 + 2];
-      seaPosition.setY(
-        i,
-        Math.sin(x * 0.7 + t * 0.9) * 0.06 + Math.cos(z * 0.9 - t * 0.7) * 0.05,
-      );
+      seaPosition.setY(i, waveHeight(x, z, t));
     }
     seaPosition.needsUpdate = true;
     habitat.sea.geometry.computeVertexNormals();
