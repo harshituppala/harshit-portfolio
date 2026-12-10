@@ -5,9 +5,4 @@
 //   empty      nothing in the notes on that
 //   declined   a question it won't answer
 export type KelpMood =
-  | "idle"
-  | "listening"
-  | "thinking"
-  | "found"
-  | "empty"
-  | "declined";
+  "idle" | "listening" | "thinking" | "found" | "empty" | "declined";
