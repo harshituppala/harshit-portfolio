@@ -55,6 +55,7 @@ export function KelpPage() {
   const inset = useInset(panelRef);
   const [sound, setSound] = useState(soundWanted);
   const [speaking, setSpeaking] = useState(false);
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
   const soundRef = useRef(sound);
   soundRef.current = sound;
 
@@ -84,6 +85,7 @@ export function KelpPage() {
 
   return (
     <div className="kelp-page">
+      <div ref={setStage} />
       <header className="kelp-top">
         <h1 className="kelp-wordmark">Kelp</h1>
         <p className="kelp-tagline">
@@ -122,6 +124,7 @@ export function KelpPage() {
           onAnswer={readAloud}
           speaking={speaking}
           inset={inset}
+          stage={stage}
         />
       </section>
     </div>

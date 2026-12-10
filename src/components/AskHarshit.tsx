@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { askAs, MAX_QUESTION_LENGTH } from "../ask/client";
 import {
   AskError,
@@ -65,6 +66,7 @@ export function AskHarshit({
   onAnswer,
   speaking = false,
   inset = NO_INSET,
+  stage,
   transport,
 }: {
   email: string;
@@ -76,6 +78,9 @@ export function AskHarshit({
   // chat panel Kelp has to stay clear of.
   speaking?: boolean;
   inset?: { right: number; bottom: number };
+  // Where to draw Kelp's scene. It has to sit outside the chat panel, or the
+  // panel's own layer would put the scene on top of the conversation.
+  stage?: HTMLElement | null;
   // Swappable so a voice front end can share the same backend call later.
   transport?: AskTransport;
 }) {
@@ -200,20 +205,23 @@ export function AskHarshit({
 
   return (
     <div className="ask">
-      {voice.persona === "kelp" && (
-        <KelpScene
-          mood={mood}
-          beat={latest?.id ?? 0}
-          speaking={speaking}
-          inset={inset}
-          watch={inputRef}
-          idea={idea}
-          onPoke={offerIdea}
-          onAskIdea={() => {
-            if (idea) askSuggestion(idea);
-          }}
-        />
-      )}
+      {voice.persona === "kelp" &&
+        stage &&
+        createPortal(
+          <KelpScene
+            mood={mood}
+            beat={latest?.id ?? 0}
+            speaking={speaking}
+            inset={inset}
+            watch={inputRef}
+            idea={idea}
+            onPoke={offerIdea}
+            onAskIdea={() => {
+              if (idea) askSuggestion(idea);
+            }}
+          />,
+          stage,
+        )}
       <ol
         className="ask-log"
         role="log"
