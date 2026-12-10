@@ -78,6 +78,12 @@ a:hover {
   outline-offset: 3px;
 }
 
+/* Anchors kept from the previous site's navigation (#home, #skills, #background). */
+.legacy-anchor {
+  display: block;
+  height: 0;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
