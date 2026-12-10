@@ -114,12 +114,12 @@ export default function App() {
             </p>
             <p>
               I finish my Computer Science degree at Memorial in December.
-              Before that I did nine months of contract work on surge pricing
-              for Zump, a ride-share here in town, and I&apos;ve spent about two
-              years selling phones and laptops at Best Buy and Walmart, which is
-              where I learned to explain things without the jargon. I&apos;m AWS
-              Solutions Architect certified and looking for a new-grad role
-              somewhere in Canada.
+              Before that I spent nine months writing surge-pricing code for
+              Zump, a ride-share here in town. I&apos;ve also sold phones and
+              laptops part time since 2024, and I got good at it. That&apos;s
+              where I learned to explain technology to people who just want it
+              to work. I&apos;m AWS Solutions Architect certified and looking
+              for a new-grad role somewhere in Canada.
             </p>
             <p className="intro-actions">
               <a className="button" href={profile.resume} {...external}>
