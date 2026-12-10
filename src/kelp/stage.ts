@@ -810,6 +810,8 @@ export function createStage(
   controls.touches = {};
   canvas.style.touchAction = "pan-y";
   controls.update();
+  const homeTarget = controls.target.clone();
+  const homeDistance = camera.position.distanceTo(homeTarget);
 
   const habitat = makeHabitat(kit, scene);
   makeStJohns(kit, scene);
@@ -1025,10 +1027,10 @@ export function createStage(
     const water = raycaster.intersectObject(habitat.sea, false)[0];
     if (water) {
       const out = Math.hypot(water.point.x, water.point.z);
-      // Clear of the foot of the cliff, and not so far out Kelp vanishes.
+      // Clear of the foot of the cliff, and not too far out to sea.
       if (out > 3) {
         const point = water.point.clone();
-        if (out > 10) point.multiplyScalar(10 / out);
+        if (out > 18) point.multiplyScalar(18 / out);
         return { swim: point };
       }
     }
@@ -1270,6 +1272,28 @@ export function createStage(
     }
   }
 
+  // When Kelp leaves the ledge the camera goes with it, keeping whatever
+  // angle the visitor has turned to, and comes home when Kelp does.
+  const want = new THREE.Vector3();
+  const offset = new THREE.Vector3();
+  function follow(dt: number) {
+    const away = state.place !== "ledge";
+    if (away) {
+      want.copy(kelp.root.position);
+      want.y = Math.max(want.y, SEA_LEVEL) + 0.5;
+    } else {
+      want.copy(homeTarget);
+    }
+    const k = 1 - Math.exp(-1.6 * dt);
+    offset.copy(camera.position).sub(controls.target);
+    const distance =
+      offset.length() + ((away ? 6.5 : homeDistance) - offset.length()) * k;
+    controls.target.lerp(want, k);
+    camera.position
+      .copy(controls.target)
+      .addScaledVector(offset.normalize(), distance);
+  }
+
   function idle(t: number) {
     if (state.mood === "listening") return;
     if (!state.fidget && t > state.nextFidget && !state.walkTo) {
@@ -1341,6 +1365,7 @@ export function createStage(
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (!visible || document.hidden) return;
+    follow(dt);
     controls.update();
     step(dt);
     render();
