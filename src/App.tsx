@@ -114,8 +114,9 @@ export default function App() {
             </p>
             <p>
               I finish my Computer Science degree at Memorial in December.
-              Before that I spent nine months writing surge-pricing code for
-              Zump, a ride-share here in town. I&apos;ve also sold phones and
+              Before that I spent nine months at Zump, a ride-share here in
+              town, helping build and maintain its iOS and Android app and
+              working on surge pricing. I&apos;ve also sold phones and
               laptops part time since 2024, and I got good at it. That&apos;s
               where I learned to explain technology to people who just want it
               to work. I&apos;m AWS Solutions Architect certified and looking
