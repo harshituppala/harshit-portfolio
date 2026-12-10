@@ -135,8 +135,8 @@ export const experience = [
     period: "January 2025 to September 2025",
     place: "St. John's, NL",
     points: [
-      "Worked on surge pricing and the fare adjustment logic that responds to changes in local ride demand.",
-      "Built features for the iOS app of a local ride-sharing and cab platform.",
+      "Helped build and maintain the iOS and Android app for a local ride-sharing and cab platform.",
+      "Worked on surge pricing and the fare adjustment logic that responds to changes in ride demand.",
     ],
   },
   {
