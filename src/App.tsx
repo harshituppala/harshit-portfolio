@@ -105,9 +105,10 @@ export default function App() {
                 degree in Computer Science this December.
               </p>
               <p className="hero-ai">
-                Ask the AI version of me about my work, my projects or life away
-                from the keyboard. It answers from what I&apos;ve told it about
-                myself and shows you where each answer came from.
+                Kelp, the puffin by the question box, is an AI that has read the
+                notes I keep about myself. Ask it about my work or what I do
+                away from the keyboard, and it will show you the note behind
+                each answer.
               </p>
             </div>
 

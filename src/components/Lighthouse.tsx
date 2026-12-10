@@ -7,7 +7,7 @@ import { capeSpearSunriseToday } from "../lib/sun";
   The real light shows three white flashes every fifteen seconds. Here that
   is three beams set 72 degrees apart on a lens turning once every fifteen
   seconds, so the lamp flashes three times, three seconds apart, whenever the
-  beams swing past the viewer. While Ask Harshit is looking for an answer the
+  beams swing past the viewer. While Kelp is looking for an answer the
   lens turns faster, and once an answer lands one beam swings round and holds
   on it for a few seconds before the light goes back to its usual turn.
 */
@@ -439,7 +439,7 @@ export function BeamCanvas({
     };
   }, [hero, lamp]);
 
-  // React to Ask Harshit.
+  // React to Kelp's answers.
   useEffect(() => {
     const s = sim.current;
     const now = performance.now();
