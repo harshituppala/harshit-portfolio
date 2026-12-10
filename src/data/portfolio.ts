@@ -57,7 +57,7 @@ export const projects: Project[] = [
       { label: "ATLAS demo", href: "https://atlas-review-lab.onrender.com" },
     ],
     scope:
-      "One frozen run on public ContractNLI NDA annotations. It measures grounding on that corpus, not accuracy on unseen documents.",
+      "One frozen run on public ContractNLI NDA annotations. It measures grounding on that corpus and says little about unseen documents.",
   },
   {
     id: "zerosheet",
@@ -90,7 +90,7 @@ export const projects: Project[] = [
     summary:
       "Sits between AI agents and internal tools, and decides what each tool call is allowed to do before it reaches a database or payment API.",
     finding:
-      "Prompt instructions are not a security boundary. Here each agent carries a short-lived signed token listing its tools and spending cap. Refunds over $500 wait for a person, and every decision goes into an audit log that stays a single unbroken chain under concurrent writes.",
+      "A line in a system prompt can be talked around. Here each agent carries a short-lived signed token listing its tools and spending cap. Refunds over $500 wait for a person, and every decision goes into an audit log that stays a single unbroken chain under concurrent writes.",
     details: [
       "Ed25519-signed delegation tokens are single use. A replayed token fails even when two workers receive it at the same moment.",
       "Policy rules are plain YAML. Social Insurance Numbers and card numbers are redacted in both directions, with Luhn checks so ordinary order numbers are left alone.",

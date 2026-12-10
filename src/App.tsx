@@ -108,20 +108,18 @@ export default function App() {
           </h1>
           <div className="intro-text">
             <p className="intro-lede">
-              I like the parts of software that have to be right: ledgers that
-              balance to the cent, AI agents that can&apos;t spend past their
-              limit, and evaluations that check the evidence behind an answer,
-              not just the answer.
+              I&apos;m a software developer in St. John&apos;s, mostly working
+              on backend and cloud systems. I&apos;m the one who wants to know
+              what happens when the network drops halfway through a payment.
             </p>
             <p>
-              I&apos;m finishing Computer Science at Memorial University in St.
-              John&apos;s this December. I spent nine months as a contract
-              developer at Zump, a local ride-share, working on surge pricing,
-              and about two years on retail floors at Best Buy and Walmart
-              explaining technology to people who just needed it to work. I
-              hold the AWS Solutions Architect Associate and I&apos;m looking
-              for new-grad backend, cloud or applied-AI roles anywhere in
-              Canada.
+              I finish my Computer Science degree at Memorial in December.
+              Before that I did nine months of contract work on surge pricing
+              for Zump, a ride-share here in town, and I&apos;ve spent about two
+              years selling phones and laptops at Best Buy and Walmart, which is
+              where I learned to explain things without the jargon. I&apos;m AWS
+              Solutions Architect certified and looking for a new-grad role
+              somewhere in Canada.
             </p>
             <p className="intro-actions">
               <a className="button" href={profile.resume} {...external}>
