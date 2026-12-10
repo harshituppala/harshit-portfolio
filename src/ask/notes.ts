@@ -80,6 +80,16 @@ export const passages: Passage[] = [
     text: "With coding agents and AI tools at my side, I have the confidence to take on anything and learn it, however complex, as long as I give it enough time.",
   },
   {
+    id: "kelp-1",
+    topic: "About Kelp, the puffin on my portfolio",
+    text: "Kelp is the puffin on my portfolio. It's an AI that answers questions about me from notes I've written, and it shows the note behind every answer. It isn't me, and when my notes don't cover something, it says so.",
+  },
+  {
+    id: "kelp-2",
+    topic: "About Kelp, the puffin on my portfolio",
+    text: "Atlantic puffins are Newfoundland and Labrador's provincial bird, and every summer they nest on the islands in Witless Bay, just south of St. John's. That's why my portfolio has one.",
+  },
+  {
     id: "languages-1",
     topic: "Languages, and why I'm learning French",
     text: "I'm fluent in three languages: English, Telugu and Hindi. I can also understand Urdu and Punjabi.",

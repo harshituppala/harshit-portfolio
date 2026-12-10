@@ -21,17 +21,17 @@ const OFF_LIMITS = [
 const GREETING =
   /^\s*(hi|hey|hello|yo|good (morning|afternoon|evening))\b[\s!.,?]*$/i;
 const ARE_YOU_REAL =
-  /\b(are you (real|human|an? (ai|bot))|is this (really )?(you|harshit|an? (ai|bot)))\b/i;
+  /\b(are you (real|human|harshit|an? (ai|bot))|is this (really )?(you|harshit|an? (ai|bot))|(who|what) are you|real harshit)\b/i;
 
 const offLimits: AskReply = {
-  answer: `That's not something I'll answer here. I'm an AI version of Harshit and I only talk about what he's written on his work and interests. You can reach him at ${EMAIL}.`,
+  answer: `That one's not mine to share. I'm an AI puffin and I stick to what Harshit has written about his work and interests. You can reach him at ${EMAIL}.`,
   citations: [],
   refused: true,
 };
 
 // Same wording and flags as the backend's "I don't know" (src/answer.ts there).
 const dontKnow: AskReply = {
-  answer: `I don't know. Harshit hasn't written about that yet, and as an AI version of him I can only answer from his notes. You can ask him directly at ${EMAIL}.`,
+  answer: `I don't have a note on that, and I'd rather not guess. I'm an AI and I only know what Harshit has written down. You can ask him yourself at ${EMAIL}.`,
   citations: [],
   refused: false,
 };
@@ -43,14 +43,14 @@ export function localReply(question: string): AskReply {
   if (GREETING.test(question)) {
     return {
       answer:
-        "Hi. I'm an AI version of Harshit. Ask me about his work, his projects, what he's studying or what he does away from the keyboard.",
+        "Hi, I'm Kelp, an AI puffin. I answer questions about Harshit from notes he wrote. Ask me about his work, or what he gets up to away from the keyboard.",
       citations: [],
       refused: false,
     };
   }
   if (ARE_YOU_REAL.test(question)) {
     return {
-      answer: `No, I'm an AI version of Harshit that answers from notes he wrote. To talk to him, email ${EMAIL}.`,
+      answer: `I'm Kelp, an AI puffin, not Harshit. I answer from notes he wrote about himself. To talk to him, email ${EMAIL}.`,
       citations: [],
       refused: false,
     };
@@ -77,7 +77,11 @@ export function localReply(question: string): AskReply {
     a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
   );
   return {
-    answer: chosen.map((p) => p.text).join("\n\n"),
+    // The notes are in Harshit's own words, so say so before quoting them.
+    answer: [
+      "Here's what Harshit wrote about that.",
+      ...chosen.map((p) => p.text),
+    ].join("\n\n"),
     citations: chosen.map((p) => cite(p, question)),
     refused: false,
   };
