@@ -103,6 +103,7 @@ export default function App() {
 
       <main id="main">
         <section className="intro" id="top" aria-labelledby="intro-title">
+          <span id="home" className="legacy-anchor" aria-hidden="true" />
           <h1 id="intro-title" className="intro-name">
             Harshit Uppala
           </h1>
@@ -192,6 +193,7 @@ export default function App() {
           id="experience"
           aria-labelledby="experience-title"
         >
+          <span id="background" className="legacy-anchor" aria-hidden="true" />
           <h2 id="experience-title" className="section-title">
             Experience
           </h2>
@@ -240,6 +242,7 @@ export default function App() {
               </ul>
             </div>
             <div>
+              <span id="skills" className="legacy-anchor" aria-hidden="true" />
               <h3 className="ledger-title">Tools</h3>
               <dl className="ledger-tools">
                 {skills.map((group) => (
