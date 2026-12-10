@@ -1,5 +1,10 @@
 import { localAsk } from "./local";
-import { AskError, type AskReply, type AskTransport } from "./types";
+import {
+  AskError,
+  type AskReply,
+  type AskTransport,
+  type Persona,
+} from "./types";
 
 const baseUrl = (import.meta.env?.VITE_ASK_URL ?? "").replace(/\/+$/, "");
 
@@ -30,54 +35,61 @@ function isReply(value: unknown): value is AskReply {
   );
 }
 
-const httpAsk: AskTransport = async (question, history, signal) => {
-  const timeout = new AbortController();
-  const timer = window.setTimeout(() => timeout.abort(), TIMEOUT_MS);
-  const onAbort = () => timeout.abort();
-  signal.addEventListener("abort", onAbort);
+const httpAsk =
+  (persona: Persona): AskTransport =>
+  async (question, history, signal) => {
+    const timeout = new AbortController();
+    const timer = window.setTimeout(() => timeout.abort(), TIMEOUT_MS);
+    const onAbort = () => timeout.abort();
+    signal.addEventListener("abort", onAbort);
 
-  try {
-    let response: Response;
     try {
-      response = await fetch(`${baseUrl}/ask`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question,
-          history: history.slice(-HISTORY_TURNS),
-        }),
-        signal: timeout.signal,
-      });
-    } catch {
-      throw new AskError("network");
+      let response: Response;
+      try {
+        response = await fetch(`${baseUrl}/ask`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question,
+            history: history.slice(-HISTORY_TURNS),
+            persona,
+          }),
+          signal: timeout.signal,
+        });
+      } catch {
+        throw new AskError("network");
+      }
+
+      if (response.status === 400) throw new AskError("invalid");
+      if (response.status === 429) throw new AskError("throttled");
+      if (!response.ok) throw new AskError("unavailable");
+
+      const body: unknown = await response.json().catch(() => null);
+      if (!isReply(body)) throw new AskError("unavailable");
+      return body;
+    } finally {
+      window.clearTimeout(timer);
+      signal.removeEventListener("abort", onAbort);
     }
-
-    if (response.status === 400) throw new AskError("invalid");
-    if (response.status === 429) throw new AskError("throttled");
-    if (!response.ok) throw new AskError("unavailable");
-
-    const body: unknown = await response.json().catch(() => null);
-    if (!isReply(body)) throw new AskError("unavailable");
-    return body;
-  } finally {
-    window.clearTimeout(timer);
-    signal.removeEventListener("abort", onAbort);
-  }
-};
+  };
 
 // If the live backend is down or unreachable, answer from the notes in the
 // browser instead. Being throttled still shows as an error.
-const httpWithFallback: AskTransport = async (question, history, signal) => {
-  try {
-    return await httpAsk(question, history, signal);
-  } catch (error) {
-    const fallback =
-      !signal.aborted &&
-      error instanceof AskError &&
-      (error.kind === "unavailable" || error.kind === "network");
-    if (fallback) return localAsk(question, history, signal);
-    throw error;
-  }
-};
+const httpWithFallback =
+  (persona: Persona): AskTransport =>
+  async (question, history, signal) => {
+    try {
+      return await httpAsk(persona)(question, history, signal);
+    } catch (error) {
+      const fallback =
+        !signal.aborted &&
+        error instanceof AskError &&
+        (error.kind === "unavailable" || error.kind === "network");
+      if (fallback) return localAsk(persona)(question, history, signal);
+      throw error;
+    }
+  };
 
-export const ask: AskTransport = isMock ? localAsk : httpWithFallback;
+export function askAs(persona: Persona): AskTransport {
+  return isMock ? localAsk(persona) : httpWithFallback(persona);
+}
