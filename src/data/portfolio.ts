@@ -8,69 +8,123 @@ export const profile = {
   resume: "/assets/Harshit_Uppala_Resume.pdf",
 };
 
+// Each project owns one house colour on the page, taken from the painted
+// row houses of downtown St. John's.
+export type House = "red" | "ochre" | "blue" | "moss";
+
+export type ProjectLink = { label: string; href: string };
+
 export type Project = {
   id: string;
   title: string;
-  category: string;
-  metric: string;
+  shortTitle: string;
+  house: House;
+  kind: string;
   summary: string;
-  result: string;
+  finding: string;
+  details: string[];
   stack: string[];
-  source: string;
-  demo?: string;
+  links: ProjectLink[];
   scope: string;
 };
 
 export const projects: Project[] = [
   {
-    id: "atlas",
-    title: "ATLAS",
-    category: "Full Stack Workbench",
-    metric: "FastAPI · Postgres Leases",
-    summary:
-      "A document review workbench that brings requirements, source evidence, and human decisions into one structured workflow.",
-    result:
-      "Database leases, transactional publication, and version checks safely handle retries and concurrent edits.",
-    stack: ["Python", "FastAPI", "React", "TypeScript", "PostgreSQL"],
-    source:
-      "https://github.com/harshituppala/atlas-chaoslab/tree/main/src/atlas",
-    demo: "https://atlas-review-lab.onrender.com",
-    scope:
-      "Public demo runs on seeded fictional documents with an offline deterministic baseline.",
-  },
-  {
     id: "chaoslab",
     title: "CHAOSLAB",
-    category: "AI Evaluation",
-    metric: "2,091 Claims Replayed",
+    shortTitle: "CHAOSLAB",
+    house: "red",
+    kind: "AI evaluation harness",
     summary:
-      "A reproducible evaluation harness that scores model labels and source evidence separately while preserving every failure case.",
-    result:
-      "Across 2,091 ContractNLI claims, 77.5% label accuracy dropped to 49.4% when both the label and exact evidence set were required.",
-    stack: ["Python", "pytest", "Amazon Bedrock", "JSONL Replay"],
-    source:
-      "https://github.com/harshituppala/atlas-chaoslab/tree/main/src/chaoslab",
+      "Checks two things separately: whether a model's answer is right, and whether the evidence it cites actually supports that answer.",
+    finding:
+      "On 2,091 ContractNLI claims, Claude Haiku 4.5 labelled 77.5% correctly. Only 49.4% had both the right label and the exact supporting evidence. A single pass rate hides that gap, so CHAOSLAB reports it.",
+    details: [
+      "The model, prompt, limits and scoring were frozen before the test split was loaded, and reference labels never enter the inference request.",
+      "Raw outputs are saved and rescored offline, so a run can be replayed and compared without new provider calls. Missing and failed predictions stay in the denominator.",
+      "It ships as a standalone package with no third-party runtime dependencies. I first used it on ATLAS, a document review app built with FastAPI, React and PostgreSQL that has a public demo.",
+    ],
+    stack: ["Python", "pytest", "FastAPI", "React", "PostgreSQL", "Bedrock"],
+    links: [
+      {
+        label: "Source",
+        href: "https://github.com/harshituppala/atlas-chaoslab",
+      },
+      {
+        label: "Evaluation report",
+        href: "https://github.com/harshituppala/atlas-chaoslab/blob/main/docs/contractnli-evaluation.md",
+      },
+      { label: "ATLAS demo", href: "https://atlas-review-lab.onrender.com" },
+    ],
     scope:
-      "Frozen benchmark run on public ContractNLI NDA annotations using Claude Haiku 4.5.",
+      "One frozen run on public ContractNLI NDA annotations. It measures grounding on that corpus, not accuracy on unseen documents.",
   },
   {
-    id: "aperture-langgraph",
-    title: "Aperture LangGraph",
-    category: "Open Source PR",
-    metric: "PR #15 · 26/26 Checks",
+    id: "zerosheet",
+    title: "ZeroSheet",
+    shortTitle: "ZeroSheet",
+    house: "ochre",
+    kind: "Payments ledger",
     summary:
-      "Community tool integration guide and runnable verification graph routing LangGraph agents through Tailscale Aperture without local API keys.",
-    result:
-      "Submitted as Pull Request #15 to tailscale/aperture-recipes, passing the repository validator with 0 issues and all 26 automated tests.",
-    stack: [
-      "Python",
-      "LangGraph",
-      "Tailscale Aperture",
-      "OpenAI / Anthropic SDK",
+      "A double-entry ledger with fraud rules and chargeback handling, built around one invariant: after any amount of concurrent traffic, the books still balance to $0.00.",
+    finding:
+      "Two opposite transfers between the same pair of accounts can deadlock each other. ZeroSheet always locks accounts in the same order, and it holds an advisory lock on the idempotency key, so fifty identical retries post one payment and replay the other forty-nine.",
+    details: [
+      "Money is stored as integer cents. Each transfer writes both ledger legs, the balance updates and an outbox event in a single transaction.",
+      "A background worker claims outbox events with SKIP LOCKED and runs sliding-window fraud rules for card testing, velocity spikes and repeated amounts.",
+      "Disputes move through a versioned state machine with an escrow hold, so two reviewers cannot settle the same claim twice.",
     ],
-    source: "https://github.com/tailscale/aperture-recipes/pull/15",
+    stack: ["Python", "FastAPI", "PostgreSQL", "Redis Streams", "Terraform"],
+    links: [
+      { label: "Source", href: "https://github.com/harshituppala/zerosheet" },
+    ],
     scope:
-      "Open community pull request covering ChatOpenAI and ChatAnthropic routing, grant examples, and loop controls.",
+      "Runs locally with Docker Compose. Terraform for AWS is included but not deployed publicly.",
+  },
+  {
+    id: "mcp-proxy",
+    title: "mcp-proxy",
+    shortTitle: "mcp-proxy",
+    house: "blue",
+    kind: "Security gateway for AI agents",
+    summary:
+      "Sits between AI agents and internal tools, and decides what each tool call is allowed to do before it reaches a database or payment API.",
+    finding:
+      "Prompt instructions are not a security boundary. Here each agent carries a short-lived signed token listing its tools and spending cap. Refunds over $500 wait for a person, and every decision goes into an audit log that stays a single unbroken chain under concurrent writes.",
+    details: [
+      "Ed25519-signed delegation tokens are single use. A replayed token fails even when two workers receive it at the same moment.",
+      "Policy rules are plain YAML. Social Insurance Numbers and card numbers are redacted in both directions, with Luhn checks so ordinary order numbers are left alone.",
+      "A 28-case red-team suite covers prompt injection, split refunds and attempts to call tools outside the token.",
+    ],
+    stack: ["Python", "FastAPI", "PostgreSQL", "React", "Terraform"],
+    links: [
+      { label: "Source", href: "https://github.com/harshituppala/mcp-proxy" },
+    ],
+    scope:
+      "Runs locally with Docker Compose. Demo tools stand in for real payment and records systems.",
+  },
+  {
+    id: "aperture",
+    title: "Tailscale Aperture",
+    shortTitle: "Aperture",
+    house: "moss",
+    kind: "Open source contribution",
+    summary:
+      "An integration guide for routing LangGraph agents through Tailscale Aperture, so teams stop copying provider API keys onto every machine that runs an agent.",
+    finding:
+      "The recipes repository had no LangGraph guide. Mine covers both the OpenAI and Anthropic chat clients, which need different Aperture endpoints, and includes a runnable two-node graph to check the setup end to end.",
+    details: [
+      "Adds Aperture grant examples, the tailnet policy setting that is easy to miss, troubleshooting steps and recursion limits to keep agent loops from running up cost.",
+      "Passed the repository's validator and all 26 of its automated tests, with DCO sign-off.",
+    ],
+    stack: ["Python", "LangGraph", "Tailscale"],
+    links: [
+      {
+        label: "Pull request #15",
+        href: "https://github.com/tailscale/aperture-recipes/pull/15",
+      },
+    ],
+    scope: "Open pull request to tailscale/aperture-recipes.",
   },
 ];
 
@@ -81,45 +135,50 @@ export const experience = [
     period: "January 2025 to September 2025",
     place: "St. John's, NL",
     points: [
-      "Contributed to dynamic surge pricing algorithm development and fare adjustment logic responding to fluctuations in local ride demand.",
-      "Contributed to iOS mobile application development for the local ride sharing and cab platform.",
+      "Worked on surge pricing and the fare adjustment logic that responds to changes in local ride demand.",
+      "Built features for the iOS app of a local ride-sharing and cab platform.",
     ],
   },
   {
     company: "Best Buy Canada",
-    role: "Sales Advisor (Part time)",
-    period: "April 2026 to Present · August 2024 to January 2025",
+    role: "Sales Advisor, part time",
+    period: "August 2024 to January 2025, and April 2026 to now",
     place: "St. John's, NL",
     points: [
-      "Advise customers on laptops, smart devices, and peripherals by translating technical specifications into clear practical recommendations.",
+      "Help customers choose laptops, smart devices and peripherals by turning spec sheets into plain recommendations.",
     ],
   },
   {
     company: "OSL Retail Services",
-    role: "Wireless Sales Associate (Part time)",
+    role: "Wireless Sales Associate, part time",
     period: "February 2025 to December 2025",
     place: "St. John's, NL",
     points: [
-      "Ranked as the second highest performing associate in the store while supporting wireless activations, upgrades, and account changes.",
-      "Troubleshot device and service issues clearly while maintaining accurate customer account records.",
+      "Second-highest performing associate in the store, handling activations, upgrades and account changes.",
+      "Troubleshot device and service problems while keeping customer records accurate.",
     ],
   },
 ];
+
+export const education = {
+  school: "Memorial University of Newfoundland",
+  degree: "BSc in Computer Science, minor in Business Administration",
+  period: "Graduating December 2026",
+  note: "3.5 / 4.0 in Computer Science courses",
+};
 
 export const skills = [
   {
     id: "languages",
     title: "Languages",
-    subtitle: "Core programming & query",
     items: ["Python", "TypeScript", "JavaScript", "SQL", "C", "C++"],
   },
   {
     id: "systems",
-    title: "Applications & Systems",
-    subtitle: "Web, APIs & infrastructure",
+    title: "Backend and web",
     items: [
-      "React",
       "FastAPI",
+      "React",
       "PostgreSQL",
       "SQLite",
       "Docker",
@@ -130,42 +189,38 @@ export const skills = [
   },
   {
     id: "cloud",
-    title: "Cloud & Applied AI",
-    subtitle: "AWS architecture & agent workflows",
+    title: "Cloud and applied AI",
     items: [
-      "AWS Architecture",
+      "AWS",
+      "Terraform",
       "Amazon Bedrock",
       "LangGraph",
       "LangChain",
       "PyTorch",
-      "RAG Pipelines",
+      "RAG pipelines",
     ],
   },
 ];
 
 export const certifications = [
   {
-    issuer: "AWS",
     name: "AWS Certified Solutions Architect, Associate",
-    detail: "Amazon Web Services · Earned December 2026",
+    detail: "Amazon Web Services, December 2026",
     link: "",
   },
   {
-    issuer: "AWS",
     name: "AWS Certified Cloud Practitioner",
-    detail: "Amazon Web Services · Sep 2026 to Sep 2029",
+    detail: "Amazon Web Services, valid September 2026 to September 2029",
     link: "https://www.credly.com/badges/051df663-9196-4aba-905b-3a3ed78246d7/linked_in_profile",
   },
   {
-    issuer: "Anthropic",
-    name: "Building effective human agent teams (beta)",
-    detail: "Anthropic Claude Academy · Completed November 12, 2026",
+    name: "Building effective human agent teams",
+    detail: "Anthropic Academy, November 2026",
     link: "https://academy.claude.com/verify/e603a25ac97ee4d0fd1b0f1503fee136",
   },
   {
-    issuer: "MongoDB",
     name: "Building AI Agents with MongoDB",
-    detail: "MongoDB · Completed November 2026",
+    detail: "MongoDB, November 2026",
     link: "https://www.credly.com/badges/feb55f34-9f4a-4a50-9c68-bed52ae9161f/linked_in_profile",
   },
 ];
