@@ -154,8 +154,9 @@ export const experience = [
     period: "February 2025 to December 2025",
     place: "St. John's, NL",
     points: [
-      "Second-highest performing associate in the store, handling activations, upgrades and account changes.",
-      "Troubleshot device and service problems while keeping customer records accurate.",
+      "Ranked second in the province for sales in Q2 and Q3 2025, and beat my monthly target by 30% or more every month.",
+      "Top Walmart Mastercard seller in the Atlantic district.",
+      "Handled activations, upgrades and account changes, and troubleshot device and service problems.",
     ],
   },
 ];
