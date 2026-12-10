@@ -1025,8 +1025,12 @@ export function createStage(
     const water = raycaster.intersectObject(habitat.sea, false)[0];
     if (water) {
       const out = Math.hypot(water.point.x, water.point.z);
-      // Close enough to see, and clear of the foot of the cliff.
-      if (out > 3 && out < 8) return { swim: water.point };
+      // Clear of the foot of the cliff, and not so far out Kelp vanishes.
+      if (out > 3) {
+        const point = water.point.clone();
+        if (out > 10) point.multiplyScalar(10 / out);
+        return { swim: point };
+      }
     }
     return null;
   }
