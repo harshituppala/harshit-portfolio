@@ -18,15 +18,23 @@ export type Stage = {
   // Kelp looks towards this point on the screen (client pixels).
   lookAt(x: number, y: number): void;
   poke(): void;
+  // Kelp's bill moves while its answer is read aloud.
+  setSpeaking(speaking: boolean): void;
+  // Keep Kelp clear of a panel covering this much of the right or bottom
+  // of the canvas, in pixels.
+  setInset(inset: { right: number; bottom: number }): void;
   dispose(): void;
 };
 
 const INK = "#15222d";
 const PAPER = "#f3f6f6";
+const SLATE = "#6d7c86";
 const FACE = "#dfe5e6";
 const RED = "#b3312a";
 const OCHRE = "#e2ac1a";
 const BILL_BASE = "#9fb0ba";
+const BILL_GROOVE = "#d9714f";
+const GAPE = "#f0b23a";
 const FEET = "#d8662f";
 const MOSS = "#6f8a58";
 const MOSS_DARK = "#4f6a43";
@@ -155,32 +163,48 @@ function ellipsoid(
   return geometry;
 }
 
-function bill(kit: Kit) {
-  const length = 0.26;
+const BILL_LENGTH = 0.26;
+
+// One half of the bill, drawn side on and given depth. The upper half meets
+// the lower along a line from the base to the tip, so the lower half can
+// hinge open while Kelp talks.
+function billHalf(kit: Kit, upper: boolean) {
   const shape = new THREE.Shape();
-  shape.moveTo(0, -0.12);
-  shape.lineTo(0, 0.13);
-  shape.quadraticCurveTo(0.12, 0.14, length, -0.03);
-  shape.quadraticCurveTo(0.14, -0.09, 0, -0.12);
+  if (upper) {
+    shape.moveTo(0, -0.012);
+    shape.lineTo(0, 0.13);
+    shape.quadraticCurveTo(0.12, 0.14, BILL_LENGTH, -0.03);
+    shape.lineTo(0, -0.012);
+  } else {
+    shape.moveTo(0, -0.12);
+    shape.lineTo(0, -0.012);
+    shape.lineTo(BILL_LENGTH, -0.03);
+    shape.quadraticCurveTo(0.14, -0.09, 0, -0.12);
+  }
   let geometry: THREE.BufferGeometry = new THREE.ExtrudeGeometry(shape, {
     depth: 0.14,
     bevelEnabled: false,
-    curveSegments: 6,
+    curveSegments: 10,
+    steps: 1,
   });
   geometry.translate(0, 0, -0.07);
   // Narrow towards the tip, like a real puffin's bill.
   const position = geometry.getAttribute("position");
   for (let i = 0; i < position.count; i++) {
-    const along = position.getX(i) / length;
-    position.setZ(i, position.getZ(i) * (1 - 0.65 * along));
+    const along = position.getX(i) / BILL_LENGTH;
+    position.setZ(i, position.getZ(i) * (1 - 0.68 * along));
   }
   geometry.deleteAttribute("uv");
   geometry.deleteAttribute("normal");
   geometry = mergeVertices(geometry);
+  // Grey-blue plate at the base, a yellow ridge, then red with paler grooves.
   paint(geometry, (p) => {
-    const along = p.x / length;
-    if (along < 0.16) return BILL_BASE;
-    if (along < 0.25) return OCHRE;
+    const along = p.x / BILL_LENGTH;
+    if (along < 0.15) return BILL_BASE;
+    if (along < 0.24) return OCHRE;
+    if (Math.abs(along - 0.52) < 0.03 || Math.abs(along - 0.72) < 0.025) {
+      return BILL_GROOVE;
+    }
     return RED;
   });
   geometry.rotateY(-Math.PI / 2);
@@ -189,10 +213,32 @@ function bill(kit: Kit) {
   return geometry;
 }
 
+// A webbed foot: three toes joined by skin, flat on the ground.
+function footShape(kit: Kit) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.025, 0);
+  shape.lineTo(-0.085, 0.15);
+  shape.quadraticCurveTo(-0.05, 0.14, -0.03, 0.16);
+  shape.lineTo(0, 0.19);
+  shape.lineTo(0.03, 0.16);
+  shape.quadraticCurveTo(0.05, 0.14, 0.085, 0.15);
+  shape.lineTo(0.025, 0);
+  shape.lineTo(-0.025, 0);
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.018,
+    bevelEnabled: false,
+  });
+  geometry.rotateX(Math.PI / 2);
+  geometry.translate(0, 0.02, -0.02);
+  kit.geometries.push(geometry);
+  return geometry;
+}
+
 type Puffin = {
   root: THREE.Group;
   bob: THREE.Group;
   head: THREE.Group;
+  jaw: THREE.Group;
   wings: [THREE.Group, THREE.Group];
   eyes: THREE.Mesh[];
   note: THREE.Group;
@@ -211,7 +257,7 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   // Black back, white front, narrowing to a black collar under the chin.
   const body = ink(
     new THREE.Mesh(
-      ellipsoid(kit, 3, [0.4, 0.55, 0.38], (p) =>
+      ellipsoid(kit, 5, [0.4, 0.55, 0.38], (p) =>
         p.y < -0.62 || (p.z > 0.05 + 0.5 * Math.max(0, p.y) && p.y < 0.5)
           ? PAPER
           : INK,
@@ -229,17 +275,28 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   tail.rotation.x = -2.2;
   bob.add(tail);
 
+  // Folded wings, long and pointed towards the tail.
+  const wingGeometry = paint(new THREE.IcosahedronGeometry(1, 4), () => INK);
+  {
+    const position = wingGeometry.getAttribute("position");
+    for (let i = 0; i < position.count; i++) {
+      const y = position.getY(i);
+      const taper = y < 0 ? 1 + y * 0.75 : 1;
+      position.setXYZ(
+        i,
+        position.getX(i) * 0.07 * taper,
+        y * 0.36,
+        position.getZ(i) * 0.22 * taper - (y < 0 ? y * y * 0.08 : 0),
+      );
+    }
+    wingGeometry.computeVertexNormals();
+    kit.geometries.push(wingGeometry);
+  }
   const wings: THREE.Group[] = [];
   for (const side of [1, -1]) {
     const pivot = new THREE.Group();
     pivot.position.set(0.35 * side, 0.82, -0.04);
-    const wing = ink(
-      new THREE.Mesh(
-        ellipsoid(kit, 2, [0.07, 0.34, 0.22], () => INK),
-        vc,
-      ),
-      0.012,
-    );
+    const wing = ink(new THREE.Mesh(wingGeometry, vc), 0.012);
     wing.position.set(0.02 * side, -0.27, 0);
     pivot.add(wing);
     pivot.rotation.z = 0.1 * side;
@@ -247,16 +304,15 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
     wings.push(pivot);
   }
 
-  const legGeometry = new THREE.CylinderGeometry(0.03, 0.035, 0.12, 6);
-  const footGeometry = new THREE.ConeGeometry(0.09, 0.2, 3);
-  footGeometry.rotateX(Math.PI / 2);
-  footGeometry.scale(1, 0.25, 1);
-  kit.geometries.push(legGeometry, footGeometry);
+  const legGeometry = new THREE.CylinderGeometry(0.028, 0.034, 0.13, 8);
+  const webbed = footShape(kit);
+  kit.geometries.push(legGeometry);
   for (const side of [1, -1]) {
     const leg = new THREE.Mesh(legGeometry, plain(FEET));
-    leg.position.set(0.13 * side, 0.06, 0.04);
-    const foot = new THREE.Mesh(footGeometry, plain(FEET));
-    foot.position.set(0.14 * side, 0.012, 0.12);
+    leg.position.set(0.13 * side, 0.065, 0.03);
+    const foot = new THREE.Mesh(webbed, plain(FEET));
+    foot.position.set(0.14 * side, 0, 0.03);
+    foot.rotation.y = 0.18 * side;
     bob.add(leg, foot);
   }
 
@@ -268,7 +324,7 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   // Black crown and nape, pale grey face, black collar.
   const skull = ink(
     new THREE.Mesh(
-      ellipsoid(kit, 3, [0.25, 0.25, 0.27], (p) =>
+      ellipsoid(kit, 5, [0.25, 0.25, 0.27], (p) =>
         p.y > 0.38 || (p.z < -0.3 && p.y > -0.35) || p.y < -0.6 ? INK : FACE,
       ),
       vc,
@@ -277,17 +333,51 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   );
   head.add(skull);
 
-  const beak = ink(new THREE.Mesh(bill(kit), vc), 0.008);
+  const beak = new THREE.Group();
   beak.position.set(0, -0.03, 0.2);
   head.add(beak);
+  const upperBill = ink(new THREE.Mesh(billHalf(kit, true), vc), 0.007);
+  const jaw = new THREE.Group();
+  jaw.position.set(0, -0.012, 0);
+  const lowerBill = ink(new THREE.Mesh(billHalf(kit, false), vc), 0.007);
+  lowerBill.position.y = 0.012;
+  jaw.add(lowerBill);
+  beak.add(upperBill, jaw);
+  // The fleshy yellow rosette at the corner of the mouth.
+  const gapeGeometry = new THREE.SphereGeometry(0.022, 10, 8);
+  gapeGeometry.scale(0.5, 1, 1);
+  kit.geometries.push(gapeGeometry);
+  for (const side of [1, -1]) {
+    const gape = new THREE.Mesh(gapeGeometry, plain(GAPE));
+    gape.position.set(0.062 * side, -0.035, 0.015);
+    beak.add(gape);
+  }
 
   const eyeGeometry = new THREE.SphereGeometry(0.034, 10, 8);
   kit.geometries.push(eyeGeometry);
   const eyes: THREE.Mesh[] = [];
+  // Each eye has a thin red ring, a small dark horn above it and a grey
+  // groove running back from it, as real puffins do in summer.
+  const ringGeometry = new THREE.TorusGeometry(0.04, 0.008, 6, 18);
+  const hornGeometry = new THREE.ConeGeometry(0.018, 0.05, 4);
+  const grooveGeometry = new THREE.CapsuleGeometry(0.006, 0.08, 2, 6);
+  kit.geometries.push(ringGeometry, hornGeometry, grooveGeometry);
   for (const side of [1, -1]) {
+    const socket = new THREE.Group();
+    socket.position.set(0.185 * side, 0.055, 0.135);
+    socket.lookAt(
+      new THREE.Vector3(0.9 * side, 0.15, 0.9).add(socket.position),
+    );
+    head.add(socket);
     const eye = new THREE.Mesh(eyeGeometry, plain(INK));
-    eye.position.set(0.19 * side, 0.055, 0.14);
-    head.add(eye);
+    const ring = new THREE.Mesh(ringGeometry, plain(RED));
+    ring.position.z = -0.004;
+    const horn = new THREE.Mesh(hornGeometry, plain(INK));
+    horn.position.set(0, 0.06, -0.006);
+    const groove = new THREE.Mesh(grooveGeometry, plain(SLATE));
+    groove.position.set(-0.07 * side, -0.02, -0.02);
+    groove.rotation.z = (Math.PI / 2 - 0.35) * side;
+    socket.add(eye, ring, horn, groove);
     eyes.push(eye);
   }
 
@@ -315,14 +405,24 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   note.visible = false;
   head.add(note);
 
+  root.traverse((part) => {
+    if (
+      part instanceof THREE.Mesh &&
+      !(part.material instanceof THREE.ShaderMaterial)
+    ) {
+      part.castShadow = true;
+    }
+  });
+
   return {
     root,
     bob,
     head,
+    jaw,
     wings: [wings[0], wings[1]],
     eyes,
     note,
-    parts: [body, skull, beak, ...wings],
+    parts: [body, skull, upperBill, lowerBill, ...wings],
   };
 }
 
@@ -373,6 +473,7 @@ function makeLedge(kit: Kit) {
 function makeHabitat(kit: Kit, scene: THREE.Scene) {
   const random = mulberry32(42);
   const ledge = outline(kit, makeLedge(kit), 0.012);
+  ledge.receiveShadow = true;
   scene.add(ledge);
 
   // The mound of turf with Kelp's burrow in it.
@@ -385,6 +486,8 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
     0.012,
   );
   mound.position.copy(MOUND);
+  mound.receiveShadow = true;
+  mound.castShadow = true;
   scene.add(mound);
 
   const toCamera = new THREE.Vector3(0.55, 0, 0.83).normalize();
@@ -454,6 +557,8 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
     m.compose(top, q, new THREE.Vector3(1, 1, 1));
     blooms.setMatrixAt(i, m);
   }
+  blades.castShadow = true;
+  blades.receiveShadow = true;
   scene.add(blades, stems, blooms);
 
   // Rocks at the edge of the ledge.
@@ -490,10 +595,10 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   sea.position.y = -2.9;
   scene.add(sea);
 
+  // Islands off to the south, like the ones in Witless Bay.
   for (const [x, z, w, h] of [
-    [-9, -16, 5, 1.4],
-    [-2, -22, 3.2, 1],
-    [8, -19, 6, 1.8],
+    [-15, -12, 4, 1.2],
+    [-19, -6, 2.6, 0.9],
   ]) {
     const island = new THREE.Mesh(
       ellipsoid(kit, 1, [w, h, w * 0.45], () => ROCK_DARK),
@@ -510,6 +615,133 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   };
 }
 
+// Across the water, the way St. John's looks from the cliffs south of the
+// Narrows: Signal Hill with Cabot Tower on top, the gap of the Narrows, and
+// rows of brightly painted houses climbing the hill behind the harbour. The
+// colours are kept soft so the fog can take them.
+const HOUSE_COLOURS = [
+  "#c44d3c",
+  "#e0b13a",
+  "#3f6f9c",
+  "#5e8f5a",
+  "#d4793a",
+  "#7a5a8c",
+  "#2f8a8a",
+  "#e6d8b8",
+];
+
+function makeStJohns(kit: Kit, scene: THREE.Scene) {
+  const random = mulberry32(1897);
+  const town = new THREE.Group();
+  town.position.set(-3, -2.9, -15);
+  town.rotation.y = 0.25;
+  town.scale.setScalar(1.5);
+  scene.add(town);
+
+  const hillMaterial = toon(kit, "#7c8f74");
+  const rockMaterial = toon(kit, "#8d9597");
+
+  // Signal Hill: a long ridge with a steep face down to the Narrows.
+  const hill = new THREE.Mesh(
+    ellipsoid(kit, 2, [3.4, 1.9, 1.6], () => "#ffffff"),
+    hillMaterial,
+  );
+  hill.position.set(-2.6, 0, 0);
+  const cliff = new THREE.Mesh(
+    ellipsoid(kit, 1, [1.2, 1.5, 1.3], () => "#ffffff"),
+    rockMaterial,
+  );
+  cliff.position.set(0.3, -0.1, 0.3);
+  town.add(hill, cliff);
+
+  // Cabot Tower: a square stone tower with battlements and a small turret.
+  const stone = toon(kit, "#cfc8bb");
+  const tower = new THREE.Group();
+  tower.position.set(-2.2, 1.72, 0);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.34), stone);
+  body.position.y = 0.21;
+  const turret = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.07, 0.07, 0.56, 8),
+    stone,
+  );
+  turret.position.set(0.15, 0.28, 0.15);
+  const merlon = new THREE.BoxGeometry(0.07, 0.06, 0.07);
+  kit.geometries.push(body.geometry, turret.geometry, merlon);
+  tower.add(body, turret);
+  for (let i = 0; i < 4; i++) {
+    for (const [x, z] of [
+      [-0.135 + i * 0.09, -0.135],
+      [-0.135 + i * 0.09, 0.135],
+      [-0.135, -0.135 + i * 0.09],
+      [0.135, -0.135 + i * 0.09],
+    ]) {
+      const m = new THREE.Mesh(merlon, stone);
+      m.position.set(x, 0.45, z);
+      tower.add(m);
+    }
+  }
+  const flag = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.12, 0.07),
+    toon(kit, "#b3312a"),
+  );
+  kit.geometries.push(flag.geometry);
+  flag.position.set(0.21, 0.64, 0.15);
+  tower.add(flag);
+  town.add(tower);
+
+  // The city side: a slope with rows of jellybean houses.
+  const slope = new THREE.Mesh(
+    ellipsoid(kit, 2, [4.2, 1.5, 1.8], () => "#ffffff"),
+    hillMaterial,
+  );
+  slope.position.set(4.2, -0.2, -0.6);
+  town.add(slope);
+
+  const houseGeometry = new THREE.BoxGeometry(0.22, 0.24, 0.2);
+  houseGeometry.translate(0, 0.12, 0);
+  const roofGeometry = new THREE.ConeGeometry(0.17, 0.1, 4);
+  roofGeometry.rotateY(Math.PI / 4);
+  roofGeometry.scale(0.92, 1, 0.84);
+  roofGeometry.translate(0, 0.29, 0);
+  kit.geometries.push(houseGeometry, roofGeometry);
+  const count = 64;
+  const houses = new THREE.InstancedMesh(
+    houseGeometry,
+    toon(kit, "#ffffff"),
+    count,
+  );
+  const roofs = new THREE.InstancedMesh(
+    roofGeometry,
+    toon(kit, "#3b444b"),
+    count,
+  );
+  const m = new THREE.Matrix4();
+  const colour = new THREE.Color();
+  let n = 0;
+  for (let row = 0; row < 6 && n < count; row++) {
+    const y = 0.1 + row * 0.2;
+    const z = 0.9 - row * 0.28;
+    // Rows get shorter as they climb the hill.
+    const span = 3.4 - row * 0.4;
+    for (
+      let x = 2.6;
+      x < 2.6 + span && n < count;
+      x += 0.24 + random() * 0.04
+    ) {
+      const lift = (random() - 0.5) * 0.04;
+      m.makeTranslation(x, y + lift, z + (random() - 0.5) * 0.06);
+      houses.setMatrixAt(n, m);
+      roofs.setMatrixAt(n, m);
+      colour.set(HOUSE_COLOURS[Math.floor(random() * HOUSE_COLOURS.length)]);
+      houses.setColorAt(n, colour);
+      n++;
+    }
+  }
+  houses.count = n;
+  roofs.count = n;
+  town.add(houses, roofs);
+}
+
 export function createStage(
   canvas: HTMLCanvasElement,
   options: { reducedMotion: boolean; onPoke: () => void },
@@ -522,14 +754,26 @@ export function createStage(
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const kit: Kit = { ramp: toonRamp(), materials: [], geometries: [] };
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(FOG, 9, 30);
+  scene.fog = new THREE.Fog(FOG, 12, 48);
   scene.add(new THREE.HemisphereLight("#eef3f4", "#56664c", 1.6));
   // Low morning light from the east, off the water.
   const sun = new THREE.DirectionalLight("#fff6e6", 2.2);
   sun.position.set(6, 5, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -3;
+  sun.shadow.camera.right = 3;
+  sun.shadow.camera.top = 3;
+  sun.shadow.camera.bottom = -3;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 20;
+  sun.shadow.bias = -0.0015;
+  sun.shadow.radius = 3;
   scene.add(sun);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
@@ -550,6 +794,7 @@ export function createStage(
   controls.update();
 
   const habitat = makeHabitat(kit, scene);
+  makeStJohns(kit, scene);
   const kelp = makePuffin(kit, true);
   kelp.root.position.copy(HOME);
   kelp.root.rotation.y = HOME_HEADING;
@@ -583,6 +828,8 @@ export function createStage(
     leanTarget: 0,
     lookUntil: 0,
     lookPoint: null as { x: number; y: number } | null,
+    speaking: false,
+    inset: { right: 0, bottom: 0 },
     hopAt: -10,
     flapAt: -10,
     shakeAt: -10,
@@ -739,6 +986,14 @@ export function createStage(
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // Shift the picture so Kelp sits in the space the panel leaves.
+    const right = Math.min(state.inset.right, w * 0.5);
+    const bottom = Math.min(state.inset.bottom, h * 0.6);
+    if (right > 0 || bottom > 0) {
+      camera.setViewOffset(w + right, h + bottom, right, bottom, w, h);
+    } else {
+      camera.clearViewOffset();
+    }
     // Pull back on narrow screens so the whole ledge stays in view.
     camera.fov = w / h < 1 ? 40 : 30;
     camera.updateProjectionMatrix();
@@ -815,6 +1070,12 @@ export function createStage(
         ? Math.sin(shake * 17) * 0.45 * Math.exp(-shake * 2.5)
         : 0;
     kelp.head.rotation.y = state.yaw + shakeYaw;
+    // Talking: the lower bill opens and closes in an uneven rhythm.
+    const chatter =
+      state.speaking && !still
+        ? Math.max(0, Math.sin(t * 17) * 0.6 + Math.sin(t * 7.3) * 0.4) * 0.32
+        : 0;
+    kelp.jaw.rotation.x = ease(kelp.jaw.rotation.x, chatter, 30, dt);
     kelp.head.rotation.x = state.pitch;
     kelp.bob.rotation.x = state.lean;
 
@@ -950,6 +1211,13 @@ export function createStage(
     },
     lookAt,
     poke,
+    setSpeaking(speaking) {
+      state.speaking = speaking;
+    },
+    setInset(inset) {
+      state.inset = inset;
+      resize();
+    },
     dispose() {
       cancelAnimationFrame(frame);
       resizer.disconnect();
