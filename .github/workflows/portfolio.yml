@@ -18,6 +18,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm build
+        env:
+          # The Ask Harshit endpoint. Without it, the chat answers from the notes in the browser.
+          VITE_ASK_URL: ${{ vars.VITE_ASK_URL }}
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-static
