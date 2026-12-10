@@ -36,8 +36,14 @@ function isReply(value: unknown): value is AskReply {
   );
 }
 
+type Options = {
+  // Ask for the answer as audio too. Checked on each question, so turning
+  // the sound off takes effect straight away.
+  speak?: () => boolean;
+};
+
 const httpAsk =
-  (persona: Persona): AskTransport =>
+  (persona: Persona, options: Options): AskTransport =>
   async (question, history, signal) => {
     const timeout = new AbortController();
     const timer = window.setTimeout(() => timeout.abort(), TIMEOUT_MS);
@@ -54,6 +60,7 @@ const httpAsk =
             question,
             history: history.slice(-HISTORY_TURNS),
             persona,
+            speak: options.speak?.() ?? false,
           }),
           signal: timeout.signal,
         });
@@ -77,10 +84,10 @@ const httpAsk =
 // If the live backend is down or unreachable, answer from the notes in the
 // browser instead. Being throttled still shows as an error.
 const httpWithFallback =
-  (persona: Persona): AskTransport =>
+  (persona: Persona, options: Options): AskTransport =>
   async (question, history, signal) => {
     try {
-      return await httpAsk(persona)(question, history, signal);
+      return await httpAsk(persona, options)(question, history, signal);
     } catch (error) {
       const fallback =
         !signal.aborted &&
