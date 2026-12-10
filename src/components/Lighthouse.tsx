@@ -128,8 +128,8 @@ export function BeamCanvas({
   lamp,
   signal,
 }: {
-  hero: RefObject<HTMLElement | null>;
-  lamp: RefObject<SVGCircleElement | null>;
+  hero: RefObject<HTMLElement>;
+  lamp: RefObject<SVGCircleElement>;
   signal: BeamSignal;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -576,7 +576,7 @@ function hachures() {
   return d;
 }
 
-export function Coast({ lamp }: { lamp: RefObject<SVGCircleElement | null> }) {
+export function Coast({ lamp }: { lamp: RefObject<SVGCircleElement> }) {
   const skyline = useMemo(() => smoothPath(PROFILE), []);
   const land = `${skyline} L600 214 L0 214 Z`;
   const shading = useMemo(hachures, []);
