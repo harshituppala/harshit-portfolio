@@ -1,4 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import { isMock } from "./ask/client";
+import { AskHarshit } from "./components/AskHarshit";
+import {
+  BeamCanvas,
+  Coast,
+  CoastCaption,
+  type BeamSignal,
+} from "./components/Lighthouse";
+import { ProjectFigure } from "./components/ProjectFigure";
 import {
   certifications,
   education,
@@ -6,63 +15,34 @@ import {
   profile,
   projects,
   skills,
-  type House,
 } from "./data/portfolio";
+import { formatStJohnsTime } from "./lib/sun";
 
 const external = { target: "_blank", rel: "noreferrer" } as const;
 
-// Facade heights for the skyline, in the same order as the projects.
-const facadeHeights = ["15.5rem", "19rem", "13rem", "17rem"];
-
-function HouseGlyph({ house }: { house: House }) {
-  return (
-    <svg
-      className={`glyph house-${house}`}
-      viewBox="0 0 20 22"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d="M0 7 10 0l10 7v15H0z" />
-    </svg>
-  );
-}
-
-function Skyline() {
-  return (
-    <nav className="skyline" aria-label="Projects">
-      {projects.map((project, index) => (
-        <a
-          key={project.id}
-          className={`facade house-${project.house}`}
-          href={`#${project.id}`}
-          style={
-            {
-              "--facade-height": facadeHeights[index % facadeHeights.length],
-            } as CSSProperties
-          }
-        >
-          <span className="facade-name">
-            <span className="facade-full">{project.title}</span>
-            <span className="facade-short" aria-hidden="true">
-              {project.shortTitle}
-            </span>
-          </span>
-          <span className="facade-kind">{project.kind}</span>
-          <span className="facade-windows" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-          </span>
-        </a>
-      ))}
-    </nav>
-  );
+function useStJohnsClock() {
+  const [now, setNow] = useState(() => formatStJohnsTime(new Date()));
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setNow(formatStJohnsTime(new Date())),
+      30000,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
 }
 
 export default function App() {
+  const heroRef = useRef<HTMLElement>(null);
+  const lampRef = useRef<SVGCircleElement>(null);
+  const [signal, setSignal] = useState<BeamSignal>({
+    phase: "idle",
+    key: 0,
+    target: null,
+  });
   const [copyMessage, setCopyMessage] = useState("");
   const copyTimer = useRef<number | null>(null);
+  const localTime = useStJohnsClock();
 
   useEffect(() => {
     return () => {
@@ -74,7 +54,7 @@ export default function App() {
     if (copyTimer.current) window.clearTimeout(copyTimer.current);
     try {
       await navigator.clipboard.writeText(profile.email);
-      setCopyMessage("Email address copied.");
+      setCopyMessage("Copied.");
     } catch {
       setCopyMessage("Copying is blocked here. Select the address instead.");
     }
@@ -83,12 +63,15 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#main">
-        Skip to content
+      <a className="skip" href="#ask-input">
+        Skip to the question box
+      </a>
+      <a className="skip" href="#work">
+        Skip to the CV
       </a>
 
       <header className="masthead">
-        <a className="masthead-name" href="#top">
+        <a className="masthead-name" href="#home">
           {profile.shortName}
         </a>
         <nav className="masthead-nav" aria-label="Main">
@@ -102,110 +85,129 @@ export default function App() {
       </header>
 
       <main id="main">
-        <section className="intro" id="top" aria-labelledby="intro-title">
-          <span id="home" className="legacy-anchor" aria-hidden="true" />
-          <h1 id="intro-title" className="intro-name">
-            Harshit Uppala
-          </h1>
-          <div className="intro-text">
-            <p className="intro-lede">
-              I&apos;m Harshit, a software developer in St. John&apos;s,
-              Newfoundland.
+        <section
+          className="hero"
+          id="home"
+          ref={heroRef}
+          aria-labelledby="hero-title"
+        >
+          <BeamCanvas hero={heroRef} lamp={lampRef} signal={signal} />
+          <div className="hero-body">
+            <div className="hero-intro">
+              <h1 id="hero-title" className="hero-title">
+                Ask Harshit
+              </h1>
+              <p className="hero-lede">
+                I&apos;m Harshit Uppala, a software developer in St.
+                John&apos;s, Newfoundland. I build AI systems on the cloud,
+                mostly agents and the checks that show whether their answers can
+                be trusted. I&apos;m graduating from Memorial University with a
+                degree in Computer Science this December.
+              </p>
+              <p className="hero-ai">
+                Ask the AI version of me about my work, my projects or life away
+                from the keyboard. It answers from what I&apos;ve told it about
+                myself and shows you where each answer came from.
+              </p>
+            </div>
+
+            <AskHarshit email={profile.email} onSignal={setSignal} />
+
+            <p className="hero-privacy">
+              {isMock
+                ? "This preview answers from my notes without the live AI. No sign-up."
+                : "No sign-up. Questions may be logged without names, so the answers can get better."}
             </p>
-            <p>
-              I work mostly on backend and cloud systems, and lately on tools
-              that keep AI agents in check. I spent most of 2025 building and
-              maintaining Zump&apos;s iOS and Android app, and I finish my
-              Computer Science degree at Memorial this December. Right now
-              I&apos;m looking for my first full-time software role.
-            </p>
-            <p>
-              When I&apos;m not at a keyboard, I&apos;m learning guitar and
-              working on my French.
-            </p>
-            <p className="intro-actions">
-              <a className="button" href={profile.resume} {...external}>
-                Download résumé
-              </a>
-              <a className="text-link" href={profile.github} {...external}>
-                GitHub
-              </a>
-              <a className="text-link" href={profile.linkedin} {...external}>
-                LinkedIn
-              </a>
+            <p className="hero-cv">
+              Prefer reading? <a href="#work">The full CV is below</a>, or you
+              can{" "}
+              <a href={profile.resume} {...external}>
+                download the résumé
+              </a>{" "}
+              as a PDF.
             </p>
           </div>
-          <Skyline />
+          <Coast lamp={lampRef} />
+          <CoastCaption />
         </section>
 
-        <section className="work" id="work" aria-labelledby="work-title">
-          <h2 id="work-title" className="section-title">
-            Work
-          </h2>
-          {projects.map((project) => (
-            <article
-              key={project.id}
-              id={project.id}
-              className={`project house-${project.house}`}
-              aria-labelledby={`${project.id}-title`}
-            >
-              <header className="project-head">
-                <p className="project-kind">
-                  <HouseGlyph house={project.house} />
-                  {project.kind}
-                </p>
-                <h3 id={`${project.id}-title`} className="project-title">
-                  {project.title}
-                </h3>
-                <ul className="project-links">
-                  {project.links.map((link) => (
-                    <li key={link.href}>
-                      <a href={link.href} {...external}>
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </header>
-              <div className="project-body">
-                <p className="project-summary">{project.summary}</p>
-                <p className="project-finding">{project.finding}</p>
-                <details className="project-details">
-                  <summary>How it works</summary>
-                  <ul>
-                    {project.details.map((detail) => (
-                      <li key={detail}>{detail}</li>
+        <section className="section" id="work" aria-labelledby="work-title">
+          <div className="section-head">
+            <h2 id="work-title" className="section-title">
+              Work
+            </h2>
+            <p className="section-note">
+              Three projects of my own and one open source contribution. Open
+              any of them for the technical detail.
+            </p>
+          </div>
+          <div className="section-body">
+            {projects.map((project) => (
+              <article
+                key={project.id}
+                id={project.id}
+                className={`project accent-${project.accent}`}
+                aria-labelledby={`${project.id}-title`}
+              >
+                <div className="project-main">
+                  <h3 id={`${project.id}-title`} className="project-title">
+                    {project.title}
+                  </h3>
+                  <p className="project-kind">{project.kind}</p>
+                  <p className="project-plain">{project.plain}</p>
+                  <ProjectFigure id={project.id} />
+                </div>
+                <div className="project-more">
+                  <p className="project-finding">{project.finding}</p>
+                  <details className="project-details">
+                    <summary>How it works</summary>
+                    <ul>
+                      {project.details.map((detail) => (
+                        <li key={detail}>{detail}</li>
+                      ))}
+                    </ul>
+                    <p className="project-scope">{project.scope}</p>
+                  </details>
+                  <p className="project-stack">
+                    Built with {project.stack.join(", ")}
+                  </p>
+                  <ul className="project-links">
+                    {project.links.map((link) => (
+                      <li key={link.href}>
+                        <a href={link.href} {...external}>
+                          {link.label}
+                        </a>
+                      </li>
                     ))}
                   </ul>
-                  <p className="project-scope">{project.scope}</p>
-                </details>
-                <p className="project-stack">
-                  <span className="visually-hidden">Built with </span>
-                  {project.stack.join(", ")}
-                </p>
-              </div>
-            </article>
-          ))}
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section
-          className="experience"
+          className="section"
           id="experience"
           aria-labelledby="experience-title"
         >
-          <span id="background" className="legacy-anchor" aria-hidden="true" />
-          <h2 id="experience-title" className="section-title">
-            Experience
-          </h2>
-          <ol className="timeline">
+          <div className="section-head">
+            <h2 id="experience-title" className="section-title">
+              Experience
+            </h2>
+          </div>
+          <ol className="section-body jobs">
             {experience.map((job) => (
-              <li key={job.company} className="timeline-item">
-                <p className="timeline-period">{job.period}</p>
+              <li key={job.company} className="job">
+                <p className="job-period">{job.period}</p>
                 <div>
-                  <h3 className="timeline-role">
-                    {job.role}, {job.company}
+                  <h3 className="job-role">
+                    {job.role}
+                    <span className="job-company">
+                      {job.company}, {job.place}
+                    </span>
                   </h3>
-                  <ul className="timeline-points">
+                  <ul className="job-points">
                     {job.points.map((point) => (
                       <li key={point}>{point}</li>
                     ))}
@@ -214,8 +216,19 @@ export default function App() {
               </li>
             ))}
           </ol>
+        </section>
 
-          <div className="ledger">
+        <section
+          className="section"
+          id="background"
+          aria-labelledby="background-title"
+        >
+          <div className="section-head">
+            <h2 id="background-title" className="section-title">
+              Background
+            </h2>
+          </div>
+          <div className="section-body ledger">
             <div>
               <h3 className="ledger-title">Education</h3>
               <p className="ledger-strong">{education.school}</p>
@@ -241,8 +254,7 @@ export default function App() {
                 ))}
               </ul>
             </div>
-            <div>
-              <span id="skills" className="legacy-anchor" aria-hidden="true" />
+            <div id="skills">
               <h3 className="ledger-title">Tools</h3>
               <dl className="ledger-tools">
                 {skills.map((group) => (
@@ -257,28 +269,50 @@ export default function App() {
         </section>
 
         <section
-          className="contact"
+          className="section contact"
           id="contact"
           aria-labelledby="contact-title"
         >
-          <h2 id="contact-title" className="section-title">
-            Contact
-          </h2>
-          <a className="contact-email" href={`mailto:${profile.email}`}>
-            {profile.email}
-          </a>
-          <div className="contact-row">
-            <button className="button" type="button" onClick={copyEmail}>
-              Copy email address
-            </button>
-            <p className="contact-status" role="status">
-              {copyMessage}
-            </p>
+          <div className="section-head">
+            <h2 id="contact-title" className="section-title">
+              Contact
+            </h2>
           </div>
-          <p className="contact-note">
-            I&apos;m on Newfoundland time, UTC−3:30, half an hour ahead of
-            Atlantic. Email is the quickest way to reach me.
-          </p>
+          <div className="section-body">
+            <a className="contact-email" href={`mailto:${profile.email}`}>
+              {profile.email}
+            </a>
+            <div className="contact-row">
+              <button className="button" type="button" onClick={copyEmail}>
+                Copy address
+              </button>
+              <p className="contact-status" role="status">
+                {copyMessage}
+              </p>
+            </div>
+            <p className="contact-note">
+              I&apos;m on Newfoundland time, half an hour ahead of Atlantic.
+              It&apos;s {localTime} here right now. Email is the quickest way to
+              reach me.
+            </p>
+            <ul className="contact-links">
+              <li>
+                <a href={profile.github} {...external}>
+                  GitHub
+                </a>
+              </li>
+              <li>
+                <a href={profile.linkedin} {...external}>
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a href={profile.resume} {...external}>
+                  Résumé (PDF)
+                </a>
+              </li>
+            </ul>
+          </div>
         </section>
       </main>
 
