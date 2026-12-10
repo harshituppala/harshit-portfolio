@@ -376,6 +376,178 @@ a:hover {
   border-bottom: 2px solid var(--ink);
 }
 
+/* Kelp's clifftop. Beside the intro on wide screens, above the question
+   box on narrow ones. The edges fade into the fog. */
+.kelp-scene {
+  position: relative;
+  height: 17rem;
+  margin: 0 calc(var(--gutter) * -1) 0.5rem;
+}
+
+.kelp-scene canvas,
+.kelp-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.kelp-scene canvas {
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  outline: none;
+}
+
+.kelp-scene canvas:focus-visible {
+  -webkit-mask-image: none;
+  mask-image: none;
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+
+.kelp-drawing {
+  padding: 2rem 0 1rem;
+  overflow: visible;
+}
+
+.kelp-scene.is-ready .kelp-drawing {
+  display: none;
+}
+
+.kelp-idea {
+  position: absolute;
+  left: 50%;
+  top: 0.5rem;
+  z-index: 1;
+  max-width: min(22rem, 80%);
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper);
+  font-family: var(--serif);
+  font-size: var(--step-0);
+  line-height: 1.35;
+  text-align: left;
+  color: var(--ink);
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.kelp-idea strong {
+  font-family: var(--label);
+  font-weight: 700;
+}
+
+.kelp-hint {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 0.4rem;
+  font-size: var(--step--1);
+  font-style: italic;
+  color: var(--slate);
+}
+
+@media (min-width: 70rem) {
+  .kelp-scene {
+    position: absolute;
+    top: 5rem;
+    right: 0;
+    width: min(42vw, 40rem);
+    height: min(36rem, 64vh);
+    margin: 0;
+  }
+}
+
+.kelp-drawing path,
+.kelp-drawing circle {
+  stroke: var(--ink);
+  stroke-width: 0.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kelp-drawing .kelp-dark,
+.kelp-drawing .kelp-eye circle {
+  fill: var(--ink);
+}
+
+.kelp-drawing .kelp-light {
+  fill: var(--paper);
+}
+
+.kelp-drawing .kelp-face {
+  fill: var(--fog);
+}
+
+.kelp-drawing .kelp-hatch,
+.kelp-drawing .kelp-bill-lines,
+.kelp-drawing .kelp-eye path,
+.kelp-drawing .kelp-note-lines {
+  fill: none;
+  stroke-width: 0.45;
+}
+
+.kelp-drawing .kelp-sheen {
+  fill: none;
+  stroke: var(--slate);
+  stroke-width: 0.5;
+}
+
+.kelp-drawing .kelp-bill {
+  fill: var(--red);
+}
+
+.kelp-drawing .kelp-bill-ridge {
+  fill: var(--ochre);
+  stroke-width: 0.6;
+}
+
+.kelp-drawing .kelp-bill-base {
+  fill: var(--dusk);
+  stroke-width: 0.6;
+}
+
+.kelp-drawing .kelp-feet {
+  fill: #c8552b;
+  stroke-width: 0.7;
+}
+
+.kelp-drawing .kelp-note-paper {
+  fill: var(--paper);
+  stroke-width: 0.6;
+}
+
+.kelp-drawing .kelp-note-edge {
+  fill: none;
+  stroke: var(--ochre);
+  stroke-width: 1.1;
+}
+
+.kelp-drawing .kelp-head,
+.kelp-drawing .kelp-eye {
+  transform-box: view-box;
+}
+
+.kelp-drawing .kelp-head {
+  transform-origin: 34px 30px;
+  transition: transform 0.4s ease;
+}
+
+.kelp-drawing .kelp-eye {
+  transform-origin: 27.4px 16.6px;
+}
+
+.kelp-drawing .kelp-note {
+  opacity: 0;
+}
+
+.kelp-drawing[data-mood="listening"] .kelp-head {
+  transform: rotate(-6deg);
+}
+
+.kelp-drawing[data-mood="found"] .kelp-note {
+  opacity: 1;
+}
+
 .ask-form:focus-within {
   border-bottom-color: var(--blue);
   box-shadow: 0 1px 0 var(--blue);
@@ -1080,6 +1252,74 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .kelp-drawing[data-mood="idle"] .kelp-eye,
+  .kelp-drawing[data-mood="listening"] .kelp-eye {
+    animation: kelp-blink 7s 2s infinite;
+  }
+
+  .kelp-drawing[data-mood="thinking"] .kelp-head {
+    animation: kelp-search 0.9s ease-in-out infinite alternate;
+  }
+
+  .kelp-drawing[data-mood="found"] .kelp-note {
+    animation: kelp-carry 3.6s ease both;
+  }
+
+  .kelp-drawing[data-mood="empty"] .kelp-head {
+    animation: kelp-shake 0.7s ease;
+  }
+
+  @keyframes kelp-blink {
+    0%,
+    96%,
+    100% {
+      transform: scaleY(1);
+    }
+    98% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  @keyframes kelp-search {
+    from {
+      transform: rotate(-4deg);
+    }
+    to {
+      transform: rotate(-14deg) translateY(1px);
+    }
+  }
+
+  @keyframes kelp-carry {
+    0% {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    12%,
+    82% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes kelp-shake {
+    0%,
+    100% {
+      transform: none;
+    }
+    25% {
+      transform: rotate(5deg);
+    }
+    50% {
+      transform: rotate(-5deg);
+    }
+    75% {
+      transform: rotate(3deg);
+    }
+  }
+
   .exchange.is-answered .answer,
   .exchange-failure {
     animation: settle 420ms ease-out both;
@@ -1107,7 +1347,8 @@ a:hover {
     scroll-behavior: auto;
   }
 
-  .project-details summary::before {
+  .project-details summary::before,
+  .kelp-drawing .kelp-head {
     transition: none;
   }
 }

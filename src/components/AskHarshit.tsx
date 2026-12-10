@@ -8,13 +8,26 @@ import {
   type Citation,
   type Turn,
 } from "../ask/types";
+import type { KelpMood } from "../kelp/mood";
+import { KelpScene } from "./KelpScene";
 import type { BeamSignal } from "./Lighthouse";
 
 const SUGGESTIONS = [
-  "What did you build at Zump?",
-  "Why did you pick computer science?",
-  "How do you feel about AI?",
-  "What do you do outside work?",
+  "What did Harshit build at Zump?",
+  "Why did he pick computer science?",
+  "How does he feel about AI?",
+  "What does he do outside work?",
+];
+
+// Kelp offers one of these when someone pokes it.
+const IDEAS = [
+  ...SUGGESTIONS,
+  "What is he looking for in his first role?",
+  "Tell me about ATLAS.",
+  "What went wrong on a project, and what did he learn?",
+  "What's his favourite language?",
+  "Why is there a puffin on this site?",
+  "What is he working on right now?",
 ];
 
 type Exchange = {
@@ -28,9 +41,9 @@ type Exchange = {
 function failureText(kind: AskFailure) {
   switch (kind) {
     case "throttled":
-      return "Ask Harshit is getting more questions than it can take right now. Try again in a minute.";
+      return "Kelp is getting more questions than it can take right now. Try again in a minute.";
     case "unavailable":
-      return "Ask Harshit is offline at the moment. The rest of this page still works.";
+      return "Kelp is offline at the moment. The rest of this page still works.";
     case "invalid":
       return `That question couldn't be sent. Keep it under ${MAX_QUESTION_LENGTH} characters and try again.`;
     default:
@@ -73,6 +86,7 @@ export function AskHarshit({
 }) {
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
   const [draft, setDraft] = useState("");
+  const [idea, setIdea] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const answerRefs = useRef(new Map<number, HTMLElement>());
@@ -84,8 +98,16 @@ export function AskHarshit({
   const busy = exchanges.some((e) => e.state === "pending");
   const asked = new Set(exchanges.map((e) => e.question));
   const suggestions = SUGGESTIONS.filter((q) => !asked.has(q));
+  const latest = exchanges[exchanges.length - 1];
+  const mood = kelpMood(latest, draft);
 
   useEffect(() => () => pending.current?.abort(), []);
+
+  useEffect(() => {
+    if (!idea) return;
+    const timer = window.setTimeout(() => setIdea(null), 9000);
+    return () => window.clearTimeout(timer);
+  }, [idea]);
 
   // Tell the lighthouse what happened, once per settled exchange.
   useEffect(() => {
@@ -134,6 +156,7 @@ export function AskHarshit({
       { id, question, state: "pending" },
     ]);
     setDraft("");
+    setIdea(null);
     onSignal({ phase: "thinking", key: id, target: null });
 
     const controller = new AbortController();
@@ -156,17 +179,35 @@ export function AskHarshit({
   }
 
   function askSuggestion(question: string) {
+    setIdea(null);
     inputRef.current?.focus();
     void submit(question);
   }
 
+  // Poking Kelp gets a question idea it hasn't been asked yet.
+  function offerIdea() {
+    const fresh = IDEAS.filter((q) => !asked.has(q) && q !== idea);
+    const pool = fresh.length ? fresh : IDEAS;
+    setIdea(pool[Math.floor(Math.random() * pool.length)]);
+  }
+
   return (
     <div className="ask">
+      <KelpScene
+        mood={mood}
+        beat={latest?.id ?? 0}
+        watch={inputRef}
+        idea={idea}
+        onPoke={offerIdea}
+        onAskIdea={() => {
+          if (idea) askSuggestion(idea);
+        }}
+      />
       <ol
         className="ask-log"
         role="log"
         aria-live="polite"
-        aria-label="Conversation with Harshit's AI"
+        aria-label="Conversation with Kelp, an AI puffin"
         hidden={exchanges.length === 0}
       >
         {exchanges.map((exchange) => (
@@ -191,7 +232,7 @@ export function AskHarshit({
             >
               {exchange.state === "pending" && (
                 <p className="exchange-wait">
-                  Looking through Harshit&apos;s notes
+                  Kelp is looking through Harshit&apos;s notes
                 </p>
               )}
               {exchange.state === "answered" && exchange.reply && (
@@ -224,7 +265,7 @@ export function AskHarshit({
 
       <form ref={formRef} className="ask-form" onSubmit={onSubmit}>
         <label className="visually-hidden" htmlFor="ask-input">
-          Your question for Harshit&apos;s AI
+          Your question for Kelp
         </label>
         <input
           ref={inputRef}
@@ -235,7 +276,7 @@ export function AskHarshit({
           enterKeyHint="send"
           maxLength={MAX_QUESTION_LENGTH}
           placeholder={
-            exchanges.length ? "Ask something else" : "Ask me something"
+            exchanges.length ? "Ask something else" : "Ask Kelp about Harshit"
           }
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
@@ -274,6 +315,14 @@ export function AskHarshit({
   );
 }
 
+function kelpMood(latest: Exchange | undefined, draft: string): KelpMood {
+  if (latest?.state === "pending") return "thinking";
+  if (draft.trim()) return "listening";
+  if (latest?.state !== "answered" || !latest.reply) return "idle";
+  if (latest.reply.refused) return "declined";
+  return latest.reply.citations.length > 0 ? "found" : "empty";
+}
+
 function Answer({ reply, email }: { reply: AskReply; email: string }) {
   const paragraphs = reply.answer
     .split(/\n{2,}/)
@@ -293,13 +342,13 @@ function Answer({ reply, email }: { reply: AskReply; email: string }) {
   return (
     <div className={notes.length ? "answer has-notes" : "answer"}>
       <div className="answer-text">
-        <p className="answer-speaker">Harshit&apos;s AI</p>
+        <p className="answer-speaker">Kelp, an AI puffin</p>
         {paragraphs.map((p) => (
           <p key={p}>{p}</p>
         ))}
         {reply.refused && (
           <p className="answer-handoff">
-            Ask the real Harshit: <a href={`mailto:${email}`}>{email}</a>
+            Ask Harshit himself: <a href={`mailto:${email}`}>{email}</a>
           </p>
         )}
       </div>
