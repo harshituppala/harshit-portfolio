@@ -44,13 +44,13 @@ const FIXED: Record<
     intro: "",
   },
   kelp: {
-    dontKnow: `I don't have a note on that, and I'd rather not guess. I'm an AI and I only know what Harshit has written down. You can ask him yourself at ${EMAIL}.`,
-    refusal: `That one's not mine to share. I'm an AI puffin and I stick to what Harshit has written about his work and interests. You can reach him at ${EMAIL}.`,
+    dontKnow: `Hmm, he's never told me about that one, and I'd rather not guess. I'm an AI, so I only know what Harshit's told me. You can ask him yourself at ${EMAIL}.`,
+    refusal: `That's his business, so I'll keep my beak out of it. I'm just his puffin, and an AI one at that. You can reach him at ${EMAIL}.`,
     hello:
-      "Hi, I'm Kelp, an AI puffin. I answer questions about Harshit from notes he wrote. Ask me about his work, or what he gets up to away from the keyboard.",
-    whoAmI: `I'm Kelp, an AI puffin, not Harshit. I answer from notes he wrote about himself. To talk to him, email ${EMAIL}.`,
-    // The notes are in Harshit's own words, so Kelp says so before quoting them.
-    intro: "Here's what Harshit wrote about that.",
+      "Hi, I'm Kelp, Harshit's puffin. I'm an AI, and I know a lot about him. Ask me about his work, or what he gets up to away from the keyboard.",
+    whoAmI: `I'm Kelp, Harshit's puffin, not Harshit. I'm an AI, and I know what he's told me about himself. To talk to him, email ${EMAIL}.`,
+    // What Kelp quotes is in Harshit's own words, so it says so first.
+    intro: "Here's how Harshit put it to me.",
   },
 };
 

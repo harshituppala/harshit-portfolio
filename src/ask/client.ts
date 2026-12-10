@@ -21,6 +21,7 @@ function isReply(value: unknown): value is AskReply {
   if (!value || typeof value !== "object") return false;
   const reply = value as Record<string, unknown>;
   return (
+    (reply.audio === undefined || typeof reply.audio === "string") &&
     typeof reply.answer === "string" &&
     typeof reply.refused === "boolean" &&
     Array.isArray(reply.citations) &&
@@ -90,6 +91,6 @@ const httpWithFallback =
     }
   };
 
-export function askAs(persona: Persona): AskTransport {
-  return isMock ? localAsk(persona) : httpWithFallback(persona);
+export function askAs(persona: Persona, options: Options = {}): AskTransport {
+  return isMock ? localAsk(persona) : httpWithFallback(persona, options);
 }

@@ -12,6 +12,8 @@ export type AskReply = {
   answer: string;
   citations: Citation[];
   refused: boolean;
+  // Kelp's answer read aloud, as base64 MP3, when the page asked for it.
+  audio?: string;
 };
 
 // Why a question got no answer. Each one gets its own message in the UI.
