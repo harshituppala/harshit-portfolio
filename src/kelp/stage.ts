@@ -633,7 +633,8 @@ const HOUSE_COLOURS = [
 function makeStJohns(kit: Kit, scene: THREE.Scene) {
   const random = mulberry32(1897);
   const town = new THREE.Group();
-  town.position.set(-3, -2.9, -15);
+  // Off to the left of the ledge, so the panel on the right doesn't hide it.
+  town.position.set(-8.5, -2.9, -14);
   town.rotation.y = 0.25;
   town.scale.setScalar(1.5);
   scene.add(town);
