@@ -118,8 +118,8 @@ export function KelpScene({
       )}
       {ready && mouse && (
         <p className="kelp-hint" aria-hidden="true">
-          Drag to look around. Click the grass and Kelp walks over. Click Kelp
-          for a question idea.
+          Drag to look around. Click the grass and Kelp walks over, or the water
+          and it goes for a swim. Click Kelp for a question idea.
         </p>
       )}
     </div>
