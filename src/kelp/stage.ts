@@ -38,9 +38,9 @@ const FOG = "#dbe2e4";
 const BURROW = "#20282e";
 
 // Where things are on the ledge. Kelp faces +z in its own frame.
-const HOME = new THREE.Vector3(-0.35, 0, 0.75);
+const HOME = new THREE.Vector3(-0.5, 0, 0.5);
 const HOME_HEADING = -0.2;
-const MOUND = new THREE.Vector3(0.95, 0, -0.55);
+const MOUND = new THREE.Vector3(0.6, 0, -0.95);
 const LEDGE_RADIUS = 1.55;
 
 function mulberry32(seed: number) {
@@ -533,9 +533,9 @@ export function createStage(
   scene.add(sun);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-  camera.position.set(3.1, 1.85, 5.3);
+  camera.position.set(4.4, 2.35, 7.3);
   const controls = new OrbitControls(camera, canvas);
-  controls.target.set(0.15, 0.5, 0);
+  controls.target.set(0.1, 0.3, 0);
   controls.enableZoom = false;
   controls.enablePan = false;
   controls.enableDamping = !still;
@@ -563,7 +563,7 @@ export function createStage(
 
   // Where Kelp stands to look into the burrow.
   const toCamera = new THREE.Vector3(0.55, 0, 0.83).normalize();
-  const burrowStand = MOUND.clone().addScaledVector(toCamera, 1.2);
+  const burrowStand = MOUND.clone().addScaledVector(toCamera, 1.05);
   burrowStand.y = 0;
 
   const state = {
@@ -740,7 +740,7 @@ export function createStage(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Pull back on narrow screens so the whole ledge stays in view.
-    camera.fov = w / h < 1 ? 38 : 30;
+    camera.fov = w / h < 1 ? 40 : 30;
     camera.updateProjectionMatrix();
     render();
   }
