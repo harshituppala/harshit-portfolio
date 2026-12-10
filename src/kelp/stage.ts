@@ -718,18 +718,26 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   const m = new THREE.Matrix4();
   const colour = new THREE.Color();
   let n = 0;
+  // Height of the slope's surface, so each house sits on the hill.
+  const ground = (x: number, z: number) => {
+    const dx = (x - slope.position.x) / 4.2;
+    const dz = (z - slope.position.z) / 1.8;
+    const inside = 1 - dx * dx - dz * dz;
+    return inside > 0 ? slope.position.y + 1.5 * Math.sqrt(inside) : -1;
+  };
   for (let row = 0; row < 6 && n < count; row++) {
-    const y = 0.1 + row * 0.2;
-    const z = 0.9 - row * 0.28;
+    const z = 0.95 - row * 0.3;
     // Rows get shorter as they climb the hill.
-    const span = 3.4 - row * 0.4;
+    const span = 3.6 - row * 0.45;
     for (
-      let x = 2.6;
-      x < 2.6 + span && n < count;
+      let x = 1.6;
+      x < 1.6 + span && n < count;
       x += 0.24 + random() * 0.04
     ) {
-      const lift = (random() - 0.5) * 0.04;
-      m.makeTranslation(x, y + lift, z + (random() - 0.5) * 0.06);
+      const zz = z + (random() - 0.5) * 0.06;
+      const y = ground(x, zz);
+      if (y < 0.05) continue;
+      m.makeTranslation(x, y - 0.03, zz);
       houses.setMatrixAt(n, m);
       roofs.setMatrixAt(n, m);
       colour.set(HOUSE_COLOURS[Math.floor(random() * HOUSE_COLOURS.length)]);
