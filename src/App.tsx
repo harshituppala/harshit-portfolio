@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { isMock } from "./ask/client";
+import { HARSHIT } from "./ask/voices";
 import { AskHarshit } from "./components/AskHarshit";
 import {
   BeamCanvas,
@@ -105,14 +106,19 @@ export default function App() {
                 degree in Computer Science this December.
               </p>
               <p className="hero-ai">
-                Kelp, the puffin by the question box, is an AI that has read the
-                notes I keep about myself. Ask it about my work or what I do
-                away from the keyboard, and it will show you the note behind
-                each answer.
+                Ask the AI version of me about my work, my projects or life away
+                from the keyboard. It answers from what I&apos;ve told it about
+                myself and shows you where each answer came from. Or{" "}
+                <a href={import.meta.env.BASE_URL}>ask Kelp</a>, a puffin on a
+                clifftop who knows the same notes.
               </p>
             </div>
 
-            <AskHarshit email={profile.email} onSignal={setSignal} />
+            <AskHarshit
+              email={profile.email}
+              voice={HARSHIT}
+              onSignal={setSignal}
+            />
 
             <p className="hero-privacy">
               {isMock

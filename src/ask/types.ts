@@ -2,6 +2,10 @@ export type Role = "user" | "assistant";
 
 export type Turn = { role: Role; text: string };
 
+// Who answers: the AI version of Harshit on the main page, or Kelp the puffin
+// on the clifftop page. The backend gives each its own voice.
+export type Persona = "harshit" | "kelp";
+
 export type Citation = { id: string; topic: string; quote: string };
 
 export type AskReply = {
