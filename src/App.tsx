@@ -108,8 +108,8 @@ export default function App() {
             </p>
             <p>
               I finish my Computer Science degree at Memorial University this
-              December, after a nine-month software internship at Zump and the
-              AWS Solutions Architect Associate exam. I&apos;m looking for
+              December, after nine months of contract development at Zump and
+              the AWS Solutions Architect Associate exam. I&apos;m looking for
               new-grad roles anywhere in Canada, remote or on site.
             </p>
             <p className="intro-actions">

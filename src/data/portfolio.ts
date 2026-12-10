@@ -131,7 +131,7 @@ export const projects: Project[] = [
 export const experience = [
   {
     company: "Zump (Rapido Ride)",
-    role: "Software Development Intern",
+    role: "Software Developer, contract",
     period: "January 2025 to September 2025",
     place: "St. John's, NL",
     points: [
