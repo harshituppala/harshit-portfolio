@@ -48,6 +48,12 @@ function Skyline() {
             </span>
           </span>
           <span className="facade-kind">{project.kind}</span>
+          <span className="facade-windows" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
+          </span>
         </a>
       ))}
     </nav>
@@ -102,15 +108,20 @@ export default function App() {
           </h1>
           <div className="intro-text">
             <p className="intro-lede">
-              I&apos;m a software engineer in St. John&apos;s, Newfoundland. I
-              build backend and cloud systems, then spend about as long trying
-              to break them.
+              I like the parts of software that have to be right: ledgers that
+              balance to the cent, AI agents that can&apos;t spend past their
+              limit, and evaluations that check the evidence behind an answer,
+              not just the answer.
             </p>
             <p>
-              I finish my Computer Science degree at Memorial University this
-              December, after nine months of contract development at Zump and
-              the AWS Solutions Architect Associate exam. I&apos;m looking for
-              new-grad roles anywhere in Canada, remote or on site.
+              I&apos;m finishing Computer Science at Memorial University in St.
+              John&apos;s this December. I spent nine months as a contract
+              developer at Zump, a local ride-share, working on surge pricing,
+              and about two years on retail floors at Best Buy and Walmart
+              explaining technology to people who just needed it to work. I
+              hold the AWS Solutions Architect Associate and I&apos;m looking
+              for new-grad backend, cloud or applied-AI roles anywhere in
+              Canada.
             </p>
             <p className="intro-actions">
               <a className="button" href={profile.resume} {...external}>
