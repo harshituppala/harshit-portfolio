@@ -108,19 +108,19 @@ export default function App() {
           </h1>
           <div className="intro-text">
             <p className="intro-lede">
-              I&apos;m a software developer in St. John&apos;s, mostly working
-              on backend and cloud systems. I&apos;m the one who wants to know
-              what happens when the network drops halfway through a payment.
+              I&apos;m Harshit, a software developer in St. John&apos;s,
+              Newfoundland.
             </p>
             <p>
-              I finish my Computer Science degree at Memorial in December.
-              Before that I spent nine months at Zump, a ride-share here in
-              town, helping build and maintain its iOS and Android app and
-              working on surge pricing. I&apos;ve also sold phones and
-              laptops part time since 2024, and I got good at it. That&apos;s
-              where I learned to explain technology to people who just want it
-              to work. I&apos;m AWS Solutions Architect certified and looking
-              for a new-grad role somewhere in Canada.
+              I work mostly on backend and cloud systems, and lately on tools
+              that keep AI agents in check. I spent most of 2025 building and
+              maintaining Zump&apos;s iOS and Android app, and I finish my
+              Computer Science degree at Memorial this December. Right now
+              I&apos;m looking for my first full-time software role.
+            </p>
+            <p>
+              When I&apos;m not at a keyboard, I&apos;m learning guitar and
+              working on my French.
             </p>
             <p className="intro-actions">
               <a className="button" href={profile.resume} {...external}>
