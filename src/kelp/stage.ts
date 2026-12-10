@@ -643,9 +643,9 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   const random = mulberry32(1897);
   const town = new THREE.Group();
   // Off to the left of the ledge, so the panel on the right doesn't hide it.
-  town.position.set(-8.5, -2.9, -14);
+  town.position.set(-7.5, -2.9, -20);
   town.rotation.y = 0.25;
-  town.scale.setScalar(1.5);
+  town.scale.setScalar(1.3);
   scene.add(town);
 
   const hillMaterial = toon(kit, "#7c8f74");
@@ -707,12 +707,12 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   slope.position.set(4.2, -0.2, -0.6);
   town.add(slope);
 
-  const houseGeometry = new THREE.BoxGeometry(0.22, 0.24, 0.2);
-  houseGeometry.translate(0, 0.12, 0);
-  const roofGeometry = new THREE.ConeGeometry(0.17, 0.1, 4);
+  const houseGeometry = new THREE.BoxGeometry(0.16, 0.19, 0.15);
+  houseGeometry.translate(0, 0.095, 0);
+  const roofGeometry = new THREE.ConeGeometry(0.125, 0.08, 4);
   roofGeometry.rotateY(Math.PI / 4);
   roofGeometry.scale(0.92, 1, 0.84);
-  roofGeometry.translate(0, 0.29, 0);
+  roofGeometry.translate(0, 0.23, 0);
   kit.geometries.push(houseGeometry, roofGeometry);
   const count = 64;
   const houses = new THREE.InstancedMesh(
@@ -742,7 +742,7 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
     for (
       let x = 1.6;
       x < 1.6 + span && n < count;
-      x += 0.24 + random() * 0.04
+      x += 0.22 + random() * 0.12
     ) {
       const zz = z + (random() - 0.5) * 0.06;
       const y = ground(x, zz);
