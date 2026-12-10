@@ -17,6 +17,8 @@ function canDrawWebGL() {
 export function KelpScene({
   mood,
   beat,
+  speaking,
+  inset,
   watch,
   idea,
   onPoke,
@@ -24,6 +26,8 @@ export function KelpScene({
 }: {
   mood: KelpMood;
   beat: number;
+  speaking: boolean;
+  inset: { right: number; bottom: number };
   // While someone types, Kelp looks at this.
   watch: RefObject<HTMLElement>;
   idea: string | null;
@@ -72,6 +76,14 @@ export function KelpScene({
     }
   }, [mood, beat, ready, watch]);
 
+  useEffect(() => {
+    stageRef.current?.setSpeaking(speaking);
+  }, [speaking, ready]);
+
+  useEffect(() => {
+    stageRef.current?.setInset(inset);
+  }, [inset, ready]);
+
   // Kelp watches the cursor anywhere on the page.
   useEffect(() => {
     if (!ready) return;
@@ -106,7 +118,8 @@ export function KelpScene({
       )}
       {ready && mouse && (
         <p className="kelp-hint" aria-hidden="true">
-          Drag to look around. Click the grass and Kelp walks over.
+          Drag to look around. Click the grass and Kelp walks over. Click Kelp
+          for a question idea.
         </p>
       )}
     </div>

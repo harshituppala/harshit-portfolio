@@ -1,0 +1,182 @@
+/*
+  Kelp's page. A morning on the cliffs: pale sky over grey-green water, the
+  city across the Narrows in the haze. The chat sits on a field notebook page
+  so it reads clearly over the scene. Same type as the portfolio, so the two
+  pages still feel like one site.
+*/
+
+.kelp-page {
+  --sky-top: #b9ccd6;
+  --sky-low: #e3e8e4;
+  --paper-note: #f5f7f5;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 58%, #d8dfdb);
+}
+
+/* The scene fills the window behind everything else. */
+.kelp-page .kelp-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+
+.kelp-page .kelp-scene canvas {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.kelp-page .kelp-drawing {
+  inset: 12% auto auto 18%;
+  width: min(40vw, 22rem);
+  height: auto;
+}
+
+.kelp-top {
+  position: relative;
+  z-index: 1;
+  max-width: 30rem;
+  padding: 1.75rem var(--gutter) 0;
+  pointer-events: none;
+}
+
+.kelp-top a,
+.kelp-top button {
+  pointer-events: auto;
+}
+
+.kelp-wordmark {
+  font-family: var(--display);
+  font-size: clamp(3.5rem, 2rem + 6vw, 6.5rem);
+  font-weight: 800;
+  line-height: 0.85;
+}
+
+.kelp-tagline {
+  max-width: 24rem;
+  margin-top: 0.6rem;
+  font-size: var(--step-0);
+  line-height: 1.45;
+}
+
+.kelp-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.9rem;
+  font-family: var(--label);
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+
+.kelp-links a {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.kelp-sound {
+  padding: 0.15rem 0.7rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.kelp-sound[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The notebook page with the conversation. */
+.kelp-panel {
+  position: relative;
+  z-index: 1;
+  margin: 46vh 0 0;
+  padding: 1.4rem 1.25rem 1.5rem;
+  border-top: 2px solid var(--ink);
+  background: var(--paper-note);
+}
+
+.kelp-intro {
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+
+.kelp-panel .ask {
+  margin-top: 1.25rem;
+}
+
+.kelp-panel .ask-log {
+  gap: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.kelp-panel .exchange-question {
+  font-size: var(--step-2);
+}
+
+.kelp-panel .answer {
+  gap: 1rem;
+}
+
+.kelp-panel .answer-text p:not(.answer-speaker) {
+  font-size: var(--step-0);
+}
+
+.kelp-panel .ask-form {
+  max-width: none;
+}
+
+.kelp-panel .ask-input {
+  font-size: var(--step-1);
+}
+
+.kelp-panel .ask-suggestions {
+  max-width: none;
+}
+
+.kelp-panel .suggestion {
+  font-size: var(--step-0);
+}
+
+.kelp-page .kelp-hint {
+  position: fixed;
+  left: var(--gutter);
+  right: auto;
+  bottom: 1rem;
+}
+
+.kelp-page .kelp-idea {
+  position: fixed;
+  top: 30vh;
+  left: 50%;
+}
+
+@media (min-width: 900px) {
+  .kelp-panel {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: min(29rem, 38vw);
+    margin: 0;
+    overflow-y: auto;
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+    overscroll-behavior: contain;
+  }
+
+  .kelp-page .kelp-idea {
+    top: 24vh;
+    left: calc((100vw - min(29rem, 38vw)) / 2);
+  }
+}
