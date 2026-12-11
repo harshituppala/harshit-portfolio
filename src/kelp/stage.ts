@@ -40,6 +40,8 @@ const MOSS = "#6f8a58";
 const MOSS_DARK = "#4f6a43";
 const ROCK = "#8e999d";
 const ROCK_DARK = "#6c787d";
+const RUST = "#8a6a52";
+const FOAM = "#eef2f2";
 const THRIFT = "#d98aa2";
 const SEA = "#7f97a4";
 const FOG = "#dbe2e4";
@@ -71,13 +73,33 @@ function mulberry32(seed: number) {
   };
 }
 
-function toonRamp() {
-  const data = new Uint8Array([90, 170, 255]);
-  const texture = new THREE.DataTexture(data, 3, 1, THREE.RedFormat);
-  texture.minFilter = THREE.NearestFilter;
-  texture.magFilter = THREE.NearestFilter;
-  texture.generateMipmaps = false;
-  texture.needsUpdate = true;
+// Fine streaks that read as feathers once the light hits them. Drawn once
+// on a canvas and used as a bump map on Kelp's body, head and wings.
+function featherTexture() {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const g = canvas.getContext("2d")!;
+  g.fillStyle = "#808080";
+  g.fillRect(0, 0, size, size);
+  const random = mulberry32(5);
+  for (let i = 0; i < 1400; i++) {
+    const x = random() * size;
+    const y = random() * size;
+    const length = 6 + random() * 10;
+    const shade = 90 + Math.floor(random() * 90);
+    g.strokeStyle = `rgba(${shade},${shade},${shade},0.55)`;
+    g.lineWidth = 1 + random();
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + 2, y + length / 2, x + random() * 2, y + length);
+    g.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(3, 3);
   return texture;
 }
 
@@ -122,16 +144,24 @@ const outlineFragment = `
 `;
 
 type Kit = {
-  ramp: THREE.Texture;
+  feathers: THREE.Texture;
+  textures: THREE.Texture[];
   materials: THREE.Material[];
   geometries: THREE.BufferGeometry[];
 };
 
-function toon(kit: Kit, color = "#ffffff", vertexColors = false) {
-  const material = new THREE.MeshToonMaterial({
+function shaded(
+  kit: Kit,
+  color = "#ffffff",
+  vertexColors = false,
+  options: THREE.MeshStandardMaterialParameters = {},
+) {
+  const material = new THREE.MeshStandardMaterial({
     color,
     vertexColors,
-    gradientMap: kit.ramp,
+    roughness: 0.85,
+    metalness: 0,
+    ...options,
   });
   kit.materials.push(material);
   return material;
@@ -260,8 +290,12 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   root.add(bob);
   const ink = (mesh: THREE.Mesh, t: number) =>
     inked ? outline(kit, mesh, t) : mesh;
-  const vc = toon(kit, "#ffffff", true);
-  const plain = (color: string) => toon(kit, color);
+  const feathered = shaded(kit, "#ffffff", true, {
+    bumpMap: kit.feathers,
+    bumpScale: 2,
+    roughness: 0.9,
+  });
+  const plain = (color: string) => shaded(kit, color);
 
   // Black back, white front, narrowing to a black collar under the chin.
   const body = ink(
@@ -271,7 +305,7 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
           ? PAPER
           : INK,
       ),
-      vc,
+      feathered,
     ),
     0.018,
   );
@@ -305,7 +339,7 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   for (const side of [1, -1]) {
     const pivot = new THREE.Group();
     pivot.position.set(0.35 * side, 0.82, -0.04);
-    const wing = ink(new THREE.Mesh(wingGeometry, vc), 0.012);
+    const wing = ink(new THREE.Mesh(wingGeometry, feathered), 0.012);
     wing.position.set(0.02 * side, -0.27, 0);
     pivot.add(wing);
     pivot.rotation.z = 0.1 * side;
@@ -336,7 +370,7 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
       ellipsoid(kit, 5, [0.25, 0.25, 0.27], (p) =>
         p.y > 0.38 || (p.z < -0.3 && p.y > -0.35) || p.y < -0.6 ? INK : FACE,
       ),
-      vc,
+      feathered,
     ),
     0.016,
   );
@@ -345,10 +379,17 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   const beak = new THREE.Group();
   beak.position.set(0, -0.03, 0.2);
   head.add(beak);
-  const upperBill = ink(new THREE.Mesh(billHalf(kit, true), vc), 0.007);
+  const billMaterial = shaded(kit, "#ffffff", true, { roughness: 0.45 });
+  const upperBill = ink(
+    new THREE.Mesh(billHalf(kit, true), billMaterial),
+    0.007,
+  );
   const jaw = new THREE.Group();
   jaw.position.set(0, -0.012, 0);
-  const lowerBill = ink(new THREE.Mesh(billHalf(kit, false), vc), 0.007);
+  const lowerBill = ink(
+    new THREE.Mesh(billHalf(kit, false), billMaterial),
+    0.007,
+  );
   lowerBill.position.y = 0.012;
   jaw.add(lowerBill);
   beak.add(upperBill, jaw);
@@ -362,12 +403,16 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
     beak.add(gape);
   }
 
-  const eyeGeometry = new THREE.SphereGeometry(0.034, 10, 8);
+  const eyeGeometry = new THREE.SphereGeometry(0.034, 16, 12);
   kit.geometries.push(eyeGeometry);
   const eyes: THREE.Mesh[] = [];
   // Each eye has a thin red ring, a small dark horn above it and a grey
   // groove running back from it, as real puffins do in summer.
   const ringGeometry = new THREE.TorusGeometry(0.04, 0.008, 6, 18);
+  const glintGeometry = new THREE.SphereGeometry(0.009, 8, 6);
+  const glintMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+  kit.geometries.push(glintGeometry);
+  kit.materials.push(glintMaterial);
   const hornGeometry = new THREE.ConeGeometry(0.018, 0.05, 4);
   const grooveGeometry = new THREE.CapsuleGeometry(0.006, 0.08, 2, 6);
   kit.geometries.push(ringGeometry, hornGeometry, grooveGeometry);
@@ -378,7 +423,10 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
       new THREE.Vector3(0.9 * side, 0.15, 0.9).add(socket.position),
     );
     head.add(socket);
-    const eye = new THREE.Mesh(eyeGeometry, plain(INK));
+    const eye = new THREE.Mesh(
+      eyeGeometry,
+      shaded(kit, "#0b1015", false, { roughness: 0.2 }),
+    );
     const ring = new THREE.Mesh(ringGeometry, plain(RED));
     ring.position.z = -0.004;
     const horn = new THREE.Mesh(hornGeometry, plain(INK));
@@ -386,7 +434,10 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
     const groove = new THREE.Mesh(grooveGeometry, plain(SLATE));
     groove.position.set(-0.07 * side, -0.02, -0.02);
     groove.rotation.z = (Math.PI / 2 - 0.35) * side;
-    socket.add(eye, ring, horn, groove);
+    // A small catchlight keeps the eye from looking like a hole.
+    const glint = new THREE.Mesh(glintGeometry, glintMaterial);
+    glint.position.set(0.008 * side, 0.012, 0.028);
+    socket.add(eye, ring, horn, groove, glint);
     eyes.push(eye);
   }
 
@@ -468,15 +519,23 @@ function makeLedge(kit: Kit) {
     }
     position.setXYZ(i, p.x, p.y, p.z);
     // Turf on top, a lip of darker grass, then rock.
+    // Layered rock, like the sandstone and shale along the coast here,
+    // with streaks of rust where water runs down.
+    const band = Math.sin(p.y * 7 + Math.sin(angle * 3) * 0.8);
     c.set(
-      top ? MOSS : depth < 0.06 ? MOSS_DARK : random() > 0.5 ? ROCK : ROCK_DARK,
+      top ? MOSS : depth < 0.06 ? MOSS_DARK : band > 0.35 ? ROCK : ROCK_DARK,
     );
+    if (!top && depth >= 0.06 && random() > 0.9)
+      c.lerp(new THREE.Color(RUST), 0.5);
     colors.set([c.r, c.g, c.b], i * 3);
   }
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
   kit.geometries.push(geometry);
-  return new THREE.Mesh(geometry, toon(kit, "#ffffff", true));
+  return new THREE.Mesh(
+    geometry,
+    shaded(kit, "#ffffff", true, { flatShading: true, roughness: 0.95 }),
+  );
 }
 
 function makeHabitat(kit: Kit, scene: THREE.Scene) {
@@ -490,7 +549,7 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
     kit,
     new THREE.Mesh(
       ellipsoid(kit, 3, [0.9, 0.42, 0.75], () => MOSS),
-      toon(kit, "#ffffff", true),
+      shaded(kit, "#ffffff", true),
     ),
     0.012,
   );
@@ -522,13 +581,25 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   stemGeometry.translate(0, 0.08, 0);
   const bloomGeometry = new THREE.IcosahedronGeometry(0.045, 1);
   kit.geometries.push(bladeGeometry, stemGeometry, bloomGeometry);
+  const tufts = 84;
   const blades = new THREE.InstancedMesh(
     bladeGeometry,
-    toon(kit, MOSS_DARK),
-    260,
+    shaded(kit, "#ffffff"),
+    tufts * 5,
   );
-  const stems = new THREE.InstancedMesh(stemGeometry, toon(kit, MOSS_DARK), 40);
-  const blooms = new THREE.InstancedMesh(bloomGeometry, toon(kit, THRIFT), 40);
+  // Grass in a few greens, with the odd blade gone to straw in the wind.
+  const grassColours = ["#4f6a43", "#5d7a4c", "#6f8a58", "#7c9461", "#a69b6a"];
+  const bladeColour = new THREE.Color();
+  const stems = new THREE.InstancedMesh(
+    stemGeometry,
+    shaded(kit, MOSS_DARK),
+    40,
+  );
+  const blooms = new THREE.InstancedMesh(
+    bloomGeometry,
+    shaded(kit, THRIFT),
+    40,
+  );
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const s = new THREE.Vector3();
@@ -541,7 +612,7 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
       if (at.distanceTo(MOUND) > 0.75 && at.distanceTo(HOME) > 0.3) return at;
     }
   };
-  for (let tuft = 0; tuft < 52; tuft++) {
+  for (let tuft = 0; tuft < tufts; tuft++) {
     const at = spot(0.35);
     for (let b = 0; b < 5; b++) {
       e.set((random() - 0.5) * 0.7, random() * 6, (random() - 0.5) * 0.7);
@@ -553,6 +624,10 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
         s,
       );
       blades.setMatrixAt(tuft * 5 + b, m);
+      bladeColour.set(
+        grassColours[Math.floor(random() * random() * grassColours.length)],
+      );
+      blades.setColorAt(tuft * 5 + b, bladeColour);
     }
   }
   for (let i = 0; i < 40; i++) {
@@ -587,7 +662,7 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
           ],
           () => ROCK,
         ),
-        toon(kit, "#ffffff", true),
+        shaded(kit, "#ffffff", true),
       ),
       0.01,
     );
@@ -600,7 +675,36 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   const seaGeometry = new THREE.PlaneGeometry(60, 60, 48, 48);
   seaGeometry.rotateX(-Math.PI / 2);
   kit.geometries.push(seaGeometry);
-  const sea = new THREE.Mesh(seaGeometry, toon(kit, SEA));
+  const sea = new THREE.Mesh(
+    seaGeometry,
+    shaded(kit, SEA, false, { roughness: 0.32, metalness: 0.1 }),
+  );
+  sea.receiveShadow = true;
+
+  // White water where the swell breaks on the foot of the cliff.
+  const foamGeometry = new THREE.RingGeometry(1, 1.22, 64, 1);
+  foamGeometry.rotateX(-Math.PI / 2);
+  {
+    const position = foamGeometry.getAttribute("position");
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      const z = position.getZ(i);
+      const angle = Math.atan2(z, x);
+      const r = Math.hypot(x, z) * ledgeRadius(angle) * 1.32;
+      position.setXYZ(i, Math.cos(angle) * r, 0, Math.sin(angle) * r);
+    }
+  }
+  kit.geometries.push(foamGeometry);
+  const foamMaterial = new THREE.MeshBasicMaterial({
+    color: FOAM,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+  });
+  kit.materials.push(foamMaterial);
+  const foam = new THREE.Mesh(foamGeometry, foamMaterial);
+  foam.position.y = -2.86;
+  scene.add(foam);
   sea.position.y = -2.9;
   scene.add(sea);
 
@@ -611,7 +715,7 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   ]) {
     const island = new THREE.Mesh(
       ellipsoid(kit, 1, [w, h, w * 0.45], () => ROCK_DARK),
-      toon(kit, "#ffffff", true),
+      shaded(kit, "#ffffff", true),
     );
     island.position.set(x, -2.9, z);
     scene.add(island);
@@ -620,6 +724,7 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   return {
     ledge,
     sea,
+    foam,
     seaBase: seaGeometry.getAttribute("position").array.slice(),
   };
 }
@@ -648,8 +753,8 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   town.scale.setScalar(1.3);
   scene.add(town);
 
-  const hillMaterial = toon(kit, "#7c8f74");
-  const rockMaterial = toon(kit, "#8d9597");
+  const hillMaterial = shaded(kit, "#7c8f74");
+  const rockMaterial = shaded(kit, "#8d9597");
 
   // Signal Hill: a long ridge with a steep face down to the Narrows.
   const hill = new THREE.Mesh(
@@ -665,7 +770,7 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   town.add(hill, cliff);
 
   // Cabot Tower: a square stone tower with battlements and a small turret.
-  const stone = toon(kit, "#cfc8bb");
+  const stone = shaded(kit, "#cfc8bb");
   const tower = new THREE.Group();
   tower.position.set(-2.2, 1.72, 0);
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.34), stone);
@@ -692,7 +797,7 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   }
   const flag = new THREE.Mesh(
     new THREE.PlaneGeometry(0.12, 0.07),
-    toon(kit, "#b3312a"),
+    shaded(kit, "#b3312a"),
   );
   kit.geometries.push(flag.geometry);
   flag.position.set(0.21, 0.64, 0.15);
@@ -717,12 +822,12 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   const count = 64;
   const houses = new THREE.InstancedMesh(
     houseGeometry,
-    toon(kit, "#ffffff"),
+    shaded(kit, "#ffffff"),
     count,
   );
   const roofs = new THREE.InstancedMesh(
     roofGeometry,
-    toon(kit, "#3b444b"),
+    shaded(kit, "#3b444b"),
     count,
   );
   const m = new THREE.Matrix4();
@@ -760,6 +865,117 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   town.add(houses, roofs);
 }
 
+// Cape Spear, far off to the south-east: a bare headland with the 1836
+// lighthouse, a square keeper's house with its lantern in the roof, and the
+// 1955 tower beside it that carries the working light. Its lamp flashes three
+// times every fifteen seconds, like the real one.
+function makeCapeSpear(kit: Kit, scene: THREE.Scene) {
+  const cape = new THREE.Group();
+  cape.position.set(7, -2.9, -27);
+  cape.rotation.y = -0.4;
+  cape.scale.setScalar(1.6);
+  scene.add(cape);
+
+  const land = new THREE.Mesh(
+    ellipsoid(kit, 2, [5.5, 2.1, 2.2], () => "#ffffff"),
+    shaded(kit, "#7f9170", false, { flatShading: true }),
+  );
+  const cliff = new THREE.Mesh(
+    ellipsoid(kit, 1, [1.6, 1.9, 1.7], () => "#ffffff"),
+    shaded(kit, ROCK_DARK, false, { flatShading: true }),
+  );
+  cliff.position.set(4.6, -0.2, 0.4);
+  cape.add(land, cliff);
+
+  const white = shaded(kit, "#f1f1ec");
+  const dark = shaded(kit, "#3c4448");
+  const red = shaded(kit, "#a8342c");
+  const top = 2.05;
+
+  const house = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.38, 0.6), white);
+  house.position.set(1.4, top + 0.19, 0);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.22, 4), dark);
+  roof.rotation.y = Math.PI / 4;
+  roof.position.set(1.4, top + 0.49, 0);
+  const lantern = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09, 0.09, 0.2, 8),
+    white,
+  );
+  lantern.position.set(1.4, top + 0.66, 0);
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2),
+    red,
+  );
+  dome.position.set(1.4, top + 0.76, 0);
+
+  const tower = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.16, 0.95, 12),
+    white,
+  );
+  tower.position.set(2.3, top + 0.42, 0.1);
+  const gallery = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.2, 0.2, 0.04, 12),
+    dark,
+  );
+  gallery.position.set(2.3, top + 0.91, 0.1);
+  const lamp = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.1, 0.16, 10),
+    shaded(kit, "#f7e3a3", false, {
+      emissive: new THREE.Color("#f7d77a"),
+      emissiveIntensity: 0.6,
+    }),
+  );
+  lamp.position.set(2.3, top + 1.01, 0.1);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.1, 10), red);
+  cap.position.set(2.3, top + 1.14, 0.1);
+  for (const mesh of [house, roof, lantern, dome, tower, gallery, lamp, cap]) {
+    kit.geometries.push(mesh.geometry);
+    cape.add(mesh);
+  }
+
+  // The flash, as a soft glow drawn on top of the fog.
+  const glowCanvas = document.createElement("canvas");
+  glowCanvas.width = 64;
+  glowCanvas.height = 64;
+  const g = glowCanvas.getContext("2d")!;
+  const gradient = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, "rgba(255,244,210,1)");
+  gradient.addColorStop(0.3, "rgba(255,226,150,0.55)");
+  gradient.addColorStop(1, "rgba(255,226,150,0)");
+  g.fillStyle = gradient;
+  g.fillRect(0, 0, 64, 64);
+  const glowTexture = new THREE.CanvasTexture(glowCanvas);
+  const glowMaterial = new THREE.SpriteMaterial({
+    map: glowTexture,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: false,
+    opacity: 0,
+  });
+  kit.materials.push(glowMaterial);
+  kit.textures.push(glowTexture);
+  const glow = new THREE.Sprite(glowMaterial);
+  glow.scale.setScalar(1.8);
+  glow.position.copy(lamp.position);
+  cape.add(glow);
+
+  return {
+    // Three flashes, three seconds apart, then dark until the fifteen
+    // seconds are up.
+    flash(t: number) {
+      const phase = t % 15;
+      let level = 0;
+      for (const at of [0, 3, 6]) {
+        const d = phase - at;
+        if (d >= 0 && d < 0.9)
+          level = Math.max(level, Math.sin((d / 0.9) * Math.PI));
+      }
+      glowMaterial.opacity = level;
+    },
+  };
+}
+
 export function createStage(
   canvas: HTMLCanvasElement,
   options: { reducedMotion: boolean; onPoke: () => void },
@@ -772,10 +988,17 @@ export function createStage(
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const kit: Kit = { ramp: toonRamp(), materials: [], geometries: [] };
+  const kit: Kit = {
+    feathers: featherTexture(),
+    textures: [],
+    materials: [],
+    geometries: [],
+  };
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(FOG, 12, 48);
   scene.add(new THREE.HemisphereLight("#eef3f4", "#56664c", 1.6));
@@ -815,6 +1038,7 @@ export function createStage(
 
   const habitat = makeHabitat(kit, scene);
   makeStJohns(kit, scene);
+  const capeSpear = makeCapeSpear(kit, scene);
   const kelp = makePuffin(kit, true);
   kelp.root.position.copy(HOME);
   kelp.root.rotation.y = HOME_HEADING;
@@ -1269,6 +1493,7 @@ export function createStage(
     if (!still) {
       waves(t);
       flyby(t);
+      capeSpear.flash(t);
     }
   }
 
@@ -1330,6 +1555,8 @@ export function createStage(
       seaPosition.setY(i, waveHeight(x, z, t));
     }
     seaPosition.needsUpdate = true;
+    (habitat.foam.material as THREE.MeshBasicMaterial).opacity =
+      0.45 + Math.sin(t * 1.3) * 0.15;
     habitat.sea.geometry.computeVertexNormals();
   }
 
@@ -1412,7 +1639,8 @@ export function createStage(
       canvas.removeEventListener("pointermove", onHover);
       for (const g of kit.geometries) g.dispose();
       for (const m of kit.materials) m.dispose();
-      kit.ramp.dispose();
+      kit.feathers.dispose();
+      for (const t of kit.textures) t.dispose();
       renderer.dispose();
     },
   };
