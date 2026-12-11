@@ -711,10 +711,7 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   scene.add(sea);
 
   // Islands off to the south, like the ones in Witless Bay.
-  for (const [x, z, w, h] of [
-    [-15, -12, 4, 1.2],
-    [-19, -6, 2.6, 0.9],
-  ]) {
+  for (const [x, z, w, h] of [[-21, -2, 2.6, 0.9]]) {
     const island = new THREE.Mesh(
       ellipsoid(kit, 1, [w, h, w * 0.45], () => ROCK_DARK),
       shaded(kit, "#ffffff", true),
@@ -889,14 +886,14 @@ function makeCapelin(kit: Kit) {
   return fish;
 }
 
-// Cape Spear, far off to the south-east: a bare headland with the 1836
+// Cape Spear, off to the south: a bare headland with the 1836
 // lighthouse, a square keeper's house with its lantern in the roof, and the
 // 1955 tower beside it that carries the working light. Its lamp flashes three
 // times every fifteen seconds, like the real one.
 function makeCapeSpear(kit: Kit, scene: THREE.Scene) {
   const cape = new THREE.Group();
-  cape.position.set(7, -2.9, -27);
-  cape.rotation.y = -0.4;
+  cape.position.set(-17, -2.9, -10);
+  cape.rotation.y = 0.9;
   cape.scale.setScalar(1.6);
   scene.add(cape);
 
