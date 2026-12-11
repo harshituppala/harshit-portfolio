@@ -61,6 +61,14 @@
   line-height: 0.9;
 }
 
+.kelp-who {
+  flex-basis: 100%;
+  order: 3;
+  max-width: 24rem;
+  font-size: var(--step-0);
+  line-height: 1.4;
+}
+
 .kelp-links {
   display: flex;
   flex-wrap: wrap;
