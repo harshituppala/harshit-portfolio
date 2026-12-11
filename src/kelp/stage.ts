@@ -18,6 +18,8 @@ export type Stage = {
   // Kelp looks towards this point on the screen (client pixels).
   lookAt(x: number, y: number): void;
   poke(): void;
+  // Toss Kelp a capelin.
+  feed(): void;
   // Kelp's bill moves while its answer is read aloud.
   setSpeaking(speaking: boolean): void;
   // Keep Kelp clear of a panel covering this much of the right or bottom
@@ -865,6 +867,28 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   town.add(houses, roofs);
 }
 
+// A capelin: a small silver fish, dark blue along the back.
+function makeCapelin(kit: Kit) {
+  const fish = new THREE.Group();
+  const body = new THREE.Mesh(
+    ellipsoid(kit, 3, [0.04, 0.035, 0.15], (p) =>
+      p.y > 0.25 ? "#3b5568" : p.y > -0.2 ? "#9fb3bd" : "#e7ecee",
+    ),
+    shaded(kit, "#ffffff", true, { metalness: 0.45, roughness: 0.3 }),
+  );
+  const tail = new THREE.Mesh(
+    new THREE.ConeGeometry(0.05, 0.08, 3),
+    shaded(kit, "#5d7484", false, { metalness: 0.3, roughness: 0.4 }),
+  );
+  tail.geometry.scale(0.3, 1, 1);
+  tail.rotation.x = -Math.PI / 2;
+  tail.position.z = -0.17;
+  kit.geometries.push(tail.geometry);
+  fish.add(body, tail);
+  fish.visible = false;
+  return fish;
+}
+
 // Cape Spear, far off to the south-east: a bare headland with the 1836
 // lighthouse, a square keeper's house with its lantern in the roof, and the
 // 1955 tower beside it that carries the working light. Its lamp flashes three
@@ -978,7 +1002,12 @@ function makeCapeSpear(kit: Kit, scene: THREE.Scene) {
 
 export function createStage(
   canvas: HTMLCanvasElement,
-  options: { reducedMotion: boolean; onPoke: () => void },
+  options: {
+    reducedMotion: boolean;
+    onPoke: () => void;
+    // Called once Kelp has eaten, with how many fish it has had.
+    onFed: (count: number) => void;
+  },
 ): Stage {
   const still = options.reducedMotion;
   const renderer = new THREE.WebGLRenderer({
@@ -1044,6 +1073,9 @@ export function createStage(
   kelp.root.rotation.y = HOME_HEADING;
   scene.add(kelp.root);
 
+  const capelin = makeCapelin(kit);
+  scene.add(capelin);
+
   const friend = makePuffin(kit, false);
   friend.root.scale.setScalar(0.5);
   friend.bob.rotation.x = 1.25;
@@ -1086,6 +1118,10 @@ export function createStage(
       yaw: number;
     },
     friendAt: 14,
+    // A fish in the air: where it started and when it was thrown.
+    toss: null as null | { from: THREE.Vector3; at: number },
+    gulpAt: -10,
+    fed: 0,
     // On the ledge, in the air, or out on the water.
     place: "ledge" as "ledge" | "air" | "water",
     flight: null as null | {
@@ -1223,6 +1259,26 @@ export function createStage(
       state.pitch = state.pitchTarget;
       render();
     }
+  }
+
+  const bill = new THREE.Vector3();
+  function billPosition() {
+    return kelp.head.localToWorld(bill.set(0, -0.08, 0.36));
+  }
+
+  function feed() {
+    if (state.toss) return;
+    // Thrown from just below the view, towards the camera's left shoulder.
+    const from = new THREE.Vector3(-0.35, -0.85, 0.2).unproject(camera);
+    if (still) {
+      state.fed += 1;
+      state.gulpAt = state.clock;
+      options.onFed(state.fed);
+      render();
+      return;
+    }
+    state.toss = { from, at: state.clock };
+    state.lookPoint = null;
   }
 
   function poke() {
@@ -1436,7 +1492,9 @@ export function createStage(
       state.leanTarget = 0.3;
     } else {
       state.leanTarget = 0;
-      if (state.lookPoint && t < state.lookUntil) {
+      if (state.toss || t - state.gulpAt < 0.6) {
+        // The fish decides where Kelp looks (set further down).
+      } else if (state.lookPoint && t < state.lookUntil) {
         aimHead(state.lookPoint.x, state.lookPoint.y);
       } else if (!still) {
         idle(t);
@@ -1454,12 +1512,57 @@ export function createStage(
         ? Math.sin(shake * 17) * 0.45 * Math.exp(-shake * 2.5)
         : 0;
     kelp.head.rotation.y = state.yaw + shakeYaw;
+    // A fish on its way: Kelp watches it, opens wide and catches it.
+    let gape = 0;
+    if (state.toss) {
+      const length = 0.9;
+      const p = (t - state.toss.at) / length;
+      const to = billPosition();
+      if (p >= 1) {
+        state.toss = null;
+        capelin.visible = false;
+        state.fed += 1;
+        state.gulpAt = t;
+        state.flapAt = t + 0.5;
+        state.hopAt = t + 0.55;
+        options.onFed(state.fed);
+      } else {
+        const a = state.toss.from;
+        capelin.visible = true;
+        capelin.position.set(
+          a.x + (to.x - a.x) * p,
+          a.y + (to.y - a.y) * p + Math.sin(p * Math.PI) * 1.2,
+          a.z + (to.z - a.z) * p,
+        );
+        capelin.rotation.set(t * 9, t * 5, 0);
+        // Look at the fish, not the cursor.
+        const local = kelp.root.worldToLocal(capelin.position.clone());
+        state.yawTarget = THREE.MathUtils.clamp(
+          Math.atan2(local.x, local.z),
+          -1.2,
+          1.2,
+        );
+        state.pitchTarget = -0.35;
+        gape = p > 0.55 ? 0.55 : 0;
+      }
+    }
+    // Swallowing: head back, bill shut, a little shake of satisfaction.
+    const gulp = t - state.gulpAt;
+    if (gulp >= 0 && gulp < 0.6) {
+      state.pitchTarget = -0.5 * Math.sin((gulp / 0.6) * Math.PI);
+    }
+
     // Talking: the lower bill opens and closes in an uneven rhythm.
     const chatter =
       state.speaking && !still
         ? Math.max(0, Math.sin(t * 17) * 0.6 + Math.sin(t * 7.3) * 0.4) * 0.32
         : 0;
-    kelp.jaw.rotation.x = ease(kelp.jaw.rotation.x, chatter, 30, dt);
+    kelp.jaw.rotation.x = ease(
+      kelp.jaw.rotation.x,
+      Math.max(chatter, gape),
+      30,
+      dt,
+    );
     kelp.head.rotation.x = state.pitch;
     kelp.bob.rotation.x =
       state.lean + flying * 1.15 + afloat * 0.3 + underwater * 1.1;
@@ -1622,6 +1725,7 @@ export function createStage(
     },
     lookAt,
     poke,
+    feed,
     setSpeaking(speaking) {
       state.speaking = speaking;
     },
