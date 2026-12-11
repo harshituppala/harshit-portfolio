@@ -85,6 +85,49 @@
   text-underline-offset: 0.2em;
 }
 
+.kelp-feed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.1rem 0.7rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.kelp-feed svg {
+  width: 1.5rem;
+  height: 0.75rem;
+  fill: #9fb3bd;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.kelp-feed svg circle {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.kelp-feed:hover {
+  background: var(--fog);
+}
+
+.kelp-page .kelp-remark {
+  position: fixed;
+  top: 22vh;
+  left: 50%;
+  z-index: 1;
+  padding: 0.45rem 0.85rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper);
+  font-size: var(--step-0);
+  transform: translateX(-50%);
+}
+
 .kelp-sound {
   padding: 0.1rem 0.65rem;
   border: 1.5px solid var(--ink);

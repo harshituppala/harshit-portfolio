@@ -44,6 +44,14 @@ const IDEAS = [
   "What is he up to right now?",
 ];
 
+// What Kelp says after each fish.
+const THANKS = [
+  "Ooh, capelin. Thank you!",
+  "Another one? You're spoiling me.",
+  "Okay, I'm stuffed. Ask me something about Harshit.",
+];
+const ONE_MORE = "Fine, one more. Don't tell Harshit.";
+
 type Exchange = {
   id: number;
   question: string;
@@ -95,6 +103,8 @@ export function KelpPage() {
   const [idea, setIdea] = useState<string | null>(null);
   const [hearing, setHearing] = useState(false);
   const [micNote, setMicNote] = useState("");
+  const [feeds, setFeeds] = useState(0);
+  const [remark, setRemark] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const [inset, setInset] = useState({ right: 0, bottom: 0 });
@@ -140,6 +150,12 @@ export function KelpPage() {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!remark) return;
+    const timer = window.setTimeout(() => setRemark(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [remark]);
 
   // If nobody has asked anything after a while, Kelp suggests something.
   const quiet = exchanges.length === 0;
@@ -285,6 +301,9 @@ export function KelpPage() {
         inset={inset}
         watch={inputRef}
         idea={idea}
+        remark={remark}
+        feeds={feeds}
+        onFed={(count) => setRemark(THANKS[count - 1] ?? ONE_MORE)}
         onPoke={offerIdea}
         onAskIdea={() => {
           if (idea) void submit(idea);
@@ -304,6 +323,17 @@ export function KelpPage() {
           <a href={profile.resume} target="_blank" rel="noreferrer">
             Résumé
           </a>
+          <button
+            type="button"
+            className="kelp-feed"
+            onClick={() => setFeeds((n) => n + 1)}
+          >
+            <svg viewBox="0 0 32 16" aria-hidden="true">
+              <path d="M2 8c5-6 15-7 22-1l6-5v12l-6-5C17 15 7 14 2 8z" />
+              <circle cx="8" cy="7" r="1.2" />
+            </svg>
+            Toss Kelp a capelin
+          </button>
           <button
             type="button"
             className="kelp-sound"

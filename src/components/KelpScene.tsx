@@ -21,6 +21,9 @@ export function KelpScene({
   inset,
   watch,
   idea,
+  remark,
+  feeds,
+  onFed,
   onPoke,
   onAskIdea,
 }: {
@@ -31,6 +34,11 @@ export function KelpScene({
   // While someone types, Kelp looks at this.
   watch: RefObject<HTMLElement>;
   idea: string | null;
+  // Something Kelp says out of the blue, like thanks for a fish.
+  remark: string | null;
+  // Goes up by one each time someone tosses Kelp a fish.
+  feeds: number;
+  onFed: (count: number) => void;
   onPoke: () => void;
   onAskIdea: () => void;
 }) {
@@ -38,6 +46,8 @@ export function KelpScene({
   const stageRef = useRef<Stage | null>(null);
   const pokeRef = useRef(onPoke);
   pokeRef.current = onPoke;
+  const fedRef = useRef(onFed);
+  fedRef.current = onFed;
   const [ready, setReady] = useState(false);
   const [mouse, setMouse] = useState(false);
 
@@ -55,6 +65,7 @@ export function KelpScene({
         stageRef.current = createStage(canvas, {
           reducedMotion,
           onPoke: () => pokeRef.current(),
+          onFed: (count) => fedRef.current(count),
         });
         setReady(true);
       })
@@ -75,6 +86,10 @@ export function KelpScene({
       stageRef.current?.lookAt(box.left + box.width * 0.3, box.top);
     }
   }, [mood, beat, ready, watch]);
+
+  useEffect(() => {
+    if (feeds > 0) stageRef.current?.feed();
+  }, [feeds]);
 
   useEffect(() => {
     stageRef.current?.setSpeaking(speaking);
@@ -111,7 +126,12 @@ export function KelpScene({
         }}
       />
       <KelpDrawing mood={mood} beat={beat} />
-      {idea && (
+      {remark && (
+        <p className="kelp-remark" role="status">
+          {remark}
+        </p>
+      )}
+      {idea && !remark && (
         <button type="button" className="kelp-idea" onClick={onAskIdea}>
           <strong>Kelp:</strong> You could ask me &ldquo;{idea}&rdquo;
         </button>
