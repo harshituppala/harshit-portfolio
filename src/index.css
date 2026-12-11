@@ -16,6 +16,7 @@
   --ochre: #e2ac1a;
   --blue: #2b5c8c;
   --moss: #4a7649;
+  --sea: #2f6f73;
   --lamp-glass: #f7e3a3;
   --dusk: #c9d3d8;
 
@@ -794,6 +795,9 @@ a:hover {
 }
 .accent-blue {
   --accent: var(--blue);
+}
+.accent-sea {
+  --accent: var(--sea);
 }
 .accent-moss {
   --accent: var(--moss);

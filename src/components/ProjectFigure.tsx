@@ -138,7 +138,47 @@ function Aperture() {
   );
 }
 
+function Kelp() {
+  return (
+    <figure className="figure figure-flow">
+      <svg viewBox="0 0 320 120" aria-hidden="true">
+        <g className="flow-box">
+          <rect x="4" y="44" width="56" height="32" />
+          <rect x="96" y="44" width="62" height="32" />
+          <rect x="196" y="14" width="66" height="28" />
+          <rect x="196" y="78" width="66" height="28" />
+        </g>
+        <text className="flow-label" x="32" y="64" textAnchor="middle">
+          Visitor
+        </text>
+        <text className="flow-label" x="127" y="64" textAnchor="middle">
+          Lambda
+        </text>
+        <text className="flow-small" x="229" y="32" textAnchor="middle">
+          Bedrock
+        </text>
+        <text className="flow-small" x="229" y="96" textAnchor="middle">
+          Polly
+        </text>
+        <path className="flow-line" d="M60 60h36M158 54l38-26M158 66l38 26" />
+        <path className="flow-line is-accent" d="M262 28h20v-16H48v32" />
+        <text className="flow-small is-accent" x="286" y="24">
+          quotes
+        </text>
+        <text className="flow-small is-accent" x="286" y="36">
+          checked
+        </text>
+      </svg>
+      <figcaption>
+        The model's answer only reaches the visitor if every quote is found in
+        my notes.
+      </figcaption>
+    </figure>
+  );
+}
+
 const figures: Record<string, ComponentType> = {
+  kelp: Kelp,
   chaoslab: Chaoslab,
   zerosheet: Zerosheet,
   "mcp-proxy": McpProxy,

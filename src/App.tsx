@@ -176,7 +176,10 @@ export default function App() {
                   <ul className="project-links">
                     {project.links.map((link) => (
                       <li key={link.href}>
-                        <a href={link.href} {...external}>
+                        <a
+                          href={link.href}
+                          {...(link.href.startsWith("http") ? external : {})}
+                        >
                           {link.label}
                         </a>
                       </li>
