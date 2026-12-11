@@ -145,8 +145,9 @@ export const experience = [
     period: "January 2025 to September 2025",
     place: "St. John's, NL",
     points: [
-      "Helped build and maintain the iOS and Android app for a local ride-sharing and cab platform.",
-      "Worked on surge pricing and the fare adjustment logic that responds to changes in ride demand.",
+      "Built and maintained the rider and driver apps for a St. John's ride-hailing service in Flutter and Dart, for iOS and Android.",
+      "Worked on screens, the ride booking flow, the driver app, payments, maps and notifications, with a backend on Node.js, Firebase and AWS.",
+      "Worked on surge pricing, the fare logic that responds to spikes in ride demand, and fixed bugs and helped ship releases.",
     ],
   },
   {
