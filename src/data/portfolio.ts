@@ -32,37 +32,6 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: "kelp",
-    title: "Kelp and Ask Harshit",
-    shortTitle: "Kelp",
-    accent: "sea",
-    kind: "Cloud AI assistant",
-    plain:
-      "A puffin on this site that answers questions about me, out loud, and shows where each answer came from.",
-    summary:
-      "An assistant that answers questions about me from notes I've written. On this page it speaks as an AI version of me. On the front page it's Kelp, a 3D puffin on a clifftop outside St. John's that talks, takes spoken questions and goes for a swim.",
-    finding:
-      "Every answer has to cite a note, and every quote is checked against that note before anyone sees it. A 75-question eval runs against the real model on each deploy and blocks it if grounding or refusal scores drop.",
-    details: [
-      "API Gateway and Lambda call Claude Haiku on Amazon Bedrock with the notes behind a cache point, and Amazon Polly reads Kelp's answers aloud.",
-      "Terraform builds it all, GitHub Actions deploys it through an OIDC role with no stored keys, and throttling and a budget alarm keep the cost in check.",
-      "Questions about pay, immigration, health or other people are turned away before the model is called.",
-    ],
-    stack: [
-      "TypeScript",
-      "AWS Lambda",
-      "Bedrock",
-      "Polly",
-      "Terraform",
-      "three.js",
-    ],
-    links: [
-      { label: "Talk to Kelp", href: "/" },
-      { label: "Ask the AI version of me", href: "#home" },
-    ],
-    scope: "Live on this site. The backend repository is private for now.",
-  },
-  {
     id: "chaoslab",
     title: "CHAOSLAB",
     shortTitle: "CHAOSLAB",
@@ -141,6 +110,37 @@ export const projects: Project[] = [
     ],
     scope:
       "Runs locally with Docker Compose. Demo tools stand in for real payment and records systems.",
+  },
+  {
+    id: "kelp",
+    title: "Kelp and Ask Harshit",
+    shortTitle: "Kelp",
+    accent: "sea",
+    kind: "Cloud AI assistant",
+    plain:
+      "A puffin on this site that answers questions about me, out loud, and shows where each answer came from.",
+    summary:
+      "An assistant that answers questions about me from notes I've written. On this page it speaks as an AI version of me. On the front page it's Kelp, a 3D puffin on a clifftop outside St. John's that talks, takes spoken questions and goes for a swim.",
+    finding:
+      "Every answer has to cite a note, and every quote is checked against that note before anyone sees it. A 75-question eval runs against the real model on each deploy and blocks it if grounding or refusal scores drop.",
+    details: [
+      "API Gateway and Lambda call Claude Haiku on Amazon Bedrock with the notes behind a cache point, and Amazon Polly reads Kelp's answers aloud.",
+      "Terraform builds it all, GitHub Actions deploys it through an OIDC role with no stored keys, and throttling and a budget alarm keep the cost in check.",
+      "Questions about pay, immigration, health or other people are turned away before the model is called.",
+    ],
+    stack: [
+      "TypeScript",
+      "AWS Lambda",
+      "Bedrock",
+      "Polly",
+      "Terraform",
+      "three.js",
+    ],
+    links: [
+      { label: "Talk to Kelp", href: "/" },
+      { label: "Ask the AI version of me", href: "#home" },
+    ],
+    scope: "Live on this site. The backend repository is private for now.",
   },
   {
     id: "aperture",
