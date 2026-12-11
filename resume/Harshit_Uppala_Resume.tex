@@ -17,7 +17,7 @@
 {\LARGE\bfseries Harshit Kumar Uppala}\\[4pt]
 St. John's, NL \enspace $|$ \enspace 709 341 9133 \enspace $|$ \enspace \href{mailto:harshit.uppala.2@gmail.com}{harshit.uppala.2@gmail.com}\\
 \href{https://www.linkedin.com/in/harshit-kumar-uppala-8b65271a5/}{LinkedIn} \enspace $|$ \enspace \href{https://github.com/harshituppala}{GitHub} \enspace $|$ \enspace \href{https://d3u8ln2fi2f426.cloudfront.net}{Portfolio}\\
-Software developer building AI systems on the cloud: LLM agents, retrieval, and evaluation tooling that measures whether a model's answers are backed by evidence. Works in Python, Java, and TypeScript on AWS with Amazon Bedrock, LangGraph, Terraform, and PostgreSQL, and ships with tests in CI. AWS Certified Solutions Architect (Associate).\\[3pt]
+Software developer building AI systems on the cloud: LLM agents, retrieval, and evaluation tooling that measures whether a model's answers are backed by evidence. Python, Java, and TypeScript on AWS with Bedrock and Terraform.\\[3pt]
 Immediately available; open to remote work and relocation within Canada; authorized to work in Canada on a PGWP.
 \section*{Education}
 \textbf{Memorial University of Newfoundland} \hfill September 2022 to December 2026 (expected)\\
@@ -26,18 +26,19 @@ Bachelor of Science, Computer Science; Minor in Business Administration; GPA: 3.
 \textbf{Languages:} Python, Java, TypeScript, JavaScript, SQL; C/C++ (university coursework and projects)\\
 \textbf{Applications:} FastAPI, React, REST APIs, PostgreSQL, SQLite, Docker\\
 \textbf{AI tools:} LangChain, LangGraph, PyTorch, Amazon Bedrock, retrieval augmented generation (RAG)\\
-\textbf{Engineering:} Linux, Git, GitHub Actions, pytest, API/integration/browser testing, AI assisted development
+\textbf{Engineering:} Linux, Git, GitHub Actions, pytest, API/integration/browser testing, AI assisted development\\
+\textbf{Certifications:} AWS Certified Solutions Architect, Associate (Dec. 2026); AWS Certified Cloud Practitioner (Sept. 2026); \href{https://academy.claude.com/verify/e603a25ac97ee4d0fd1b0f1503fee136}{Building effective human agent teams}, Claude Academy (Nov. 2026)
 \section*{Experience}
 \textbf{Zump (Rapido Ride)} \hfill January to September 2025\\
 \textit{Software Developer (Contract)} \hfill St. John's, NL
 \begin{itemize}
-\item Helped build and maintain the iOS and Android app for a local ride-sharing and cab service in St. John's.
-\item Worked on the surge pricing algorithm and the fare adjustment logic that responds to spikes in ride demand.
+\item Built and maintained the rider and driver apps for a St. John's ride-hailing service in Flutter and Dart for iOS and Android, working on screens, the ride booking flow, payments, maps, and notifications.
+\item Worked on surge pricing, the fare logic that responds to spikes in ride demand, with a backend on Node.js, Firebase, and AWS; fixed bugs and helped ship releases.
 \end{itemize}
 \textbf{Best Buy: Sales Advisor} \hfill St. John's, NL\\
 \textit{April 2026 to Present; August 2024 to January 2025}
 \begin{itemize}
-\item Clarify customer needs, explain technical product differences, and answer questions in accessible language to support purchase decisions.
+\item Explain technical product differences in plain language and help customers find what fits their needs.
 \end{itemize}
 \textbf{OSL Retail Services: Wireless Sales Associate} \hfill February to December 2025\\
 \textit{St. John's, NL}
@@ -49,17 +50,19 @@ Bachelor of Science, Computer Science; Minor in Business Administration; GPA: 3.
 \textit{Python, FastAPI, React/TypeScript, PostgreSQL, LangGraph, Amazon Bedrock}
 \begin{itemize}
 \item Built a document review workflow that ingests PDF/DOCX files, extracts requirements, retrieves supporting passages, and lets reviewers inspect source evidence and record decisions.
-\item Implemented leased database jobs, transactional result publication, and version checked review writes to handle retries and concurrent edits.
+\item Implemented leased database jobs, transactional publishing, and version-checked writes for retries and concurrent edits.
 \item Combined lexical BM25 and pgvector embedding retrieval with reciprocal rank fusion (Recall@3 improved from 0.70 to 1.00 across 10 authored development queries) and verified backend, browser, and PostgreSQL behavior in CI.
+\end{itemize}
+\textbf{Ask Harshit and Kelp: AI Portfolio Assistant} \hfill \href{https://d3u8ln2fi2f426.cloudfront.net}{Live}\\
+\textit{TypeScript, AWS Lambda, API Gateway, Amazon Bedrock (Claude Haiku), Amazon Polly, Terraform, three.js}
+\begin{itemize}
+\item Built a serverless assistant that answers questions from my notes and checks each citation against its source.
+\item Deployed with Terraform from GitHub Actions via OIDC, with throttling and a budget alarm; a 75-question eval against the real model blocks deploys when grounding or refusal scores drop.
 \end{itemize}
 \textbf{CHAOSLAB: AI Evaluation and Regression Tooling} \hfill \href{https://github.com/harshituppala/atlas-chaoslab/tree/main/src/chaoslab}{Source}\\
 \textit{Python, pytest, saved run replay, reproducible evaluation}
 \begin{itemize}
 \item Built independent checks for extraction labels, evidence relations, citation spans, and missing predictions, retaining failures in structured evaluation reports.
-\item Evaluated a frozen 123 contract ContractNLI test split (2,091 claims), recording 77.5\% label accuracy, 49.4\% joint label and exact evidence correctness, and 33.5\% complete evidence across 1,188 evidence bearing claims.
+\item Evaluated a frozen ContractNLI test split (123 contracts, 2,091 claims): 77.5\% label accuracy and 49.4\% joint label and exact evidence correctness.
 \end{itemize}
-\section*{Certifications and Professional Development}
-\textbf{AWS Certified Solutions Architect, Associate}: Amazon Web Services, December 2026\\
-\textbf{AWS Certified Cloud Practitioner}: Amazon Web Services, Earned\\
-\href{https://academy.claude.com/verify/e603a25ac97ee4d0fd1b0f1503fee136}{\textbf{Building effective human agent teams (beta)}}: Claude Academy, November 12, 2026\\
 \end{document}
