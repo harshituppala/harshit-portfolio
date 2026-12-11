@@ -45,7 +45,7 @@ const FIXED: Record<
   },
   kelp: {
     dontKnow: `Hmm, he's never told me about that one, and I'd rather not guess. I'm an AI, so I only know what Harshit's told me. You can ask him yourself at ${EMAIL}.`,
-    refusal: `That's his business, so I'll keep my beak out of it. I'm just his puffin, and an AI one at that. You can reach him at ${EMAIL}.`,
+    refusal: `I'll pass on that one. I'm an AI puffin, and I stick to Harshit and a bit of chat about the world. You can reach him at ${EMAIL}.`,
     hello:
       "Hi, I'm Kelp, Harshit's puffin. I'm an AI, and I know a lot about him. Ask me about his work, or what he gets up to away from the keyboard.",
     whoAmI: `I'm Kelp, Harshit's puffin, not Harshit. I'm an AI, and I know what he's told me about himself. To talk to him, email ${EMAIL}.`,
