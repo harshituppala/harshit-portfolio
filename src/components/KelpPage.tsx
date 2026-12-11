@@ -141,6 +141,16 @@ export function KelpPage() {
     return () => observer.disconnect();
   }, []);
 
+  // If nobody has asked anything after a while, Kelp suggests something.
+  const quiet = exchanges.length === 0;
+  useEffect(() => {
+    if (!quiet) return;
+    const timer = window.setTimeout(() => {
+      setIdea((current) => current ?? SUGGESTIONS[1]);
+    }, 12000);
+    return () => window.clearTimeout(timer);
+  }, [quiet]);
+
   useEffect(() => {
     if (!idea) return;
     const timer = window.setTimeout(() => setIdea(null), 9000);
@@ -283,6 +293,10 @@ export function KelpPage() {
 
       <header className="kelp-top">
         <h1 className="kelp-wordmark">Kelp</h1>
+        <p className="kelp-who">
+          Harshit Uppala builds AI systems and agents on the cloud. Kelp is his
+          puffin, and knows a lot about him.
+        </p>
         <nav className="kelp-links" aria-label="Other ways in">
           <a href={`${import.meta.env.BASE_URL}portfolio`}>
             Harshit&apos;s portfolio, without the 3D
