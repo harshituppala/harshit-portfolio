@@ -840,6 +840,16 @@ a:hover {
   font-size: clamp(var(--step-4), 2rem + 2.5vw, var(--step-5));
   font-weight: 800;
   line-height: 0.9;
+  view-timeline: --title block;
+}
+
+.section-title::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-top: 0.9rem;
+  background: var(--ink);
 }
 
 .section-note {
@@ -1150,6 +1160,20 @@ a:hover {
 }
 
 /* Experience */
+.jobs {
+  position: relative;
+  view-timeline: --jobs block;
+}
+
+.jobs::before {
+  content: "";
+  position: absolute;
+  top: 0.4rem;
+  bottom: 2rem;
+  left: -1rem;
+  border-left: 1px solid var(--rule);
+}
+
 .job {
   display: grid;
   grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
@@ -1490,5 +1514,45 @@ a:hover {
   .project-details summary::before,
   .kelp-drawing .kelp-head {
     transition: none;
+  }
+}
+
+/* Scroll-linked lines: the rule under each section title draws in, and a line
+   fills down the jobs as you read them. Browsers without scroll timelines,
+   and reduced motion, just show the finished rule and no fill. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-title::after {
+      transform-origin: left;
+      animation: draw-across linear both;
+      animation-timeline: --title;
+      animation-range: entry 20% cover 40%;
+    }
+
+    .jobs::after {
+      content: "";
+      position: absolute;
+      top: 0.4rem;
+      bottom: 2rem;
+      left: calc(-1rem - 0.5px);
+      width: 2px;
+      background: var(--ink);
+      transform-origin: top;
+      animation: fill-down linear both;
+      animation-timeline: --jobs;
+      animation-range: cover 20% cover 75%;
+    }
+  }
+}
+
+@keyframes draw-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes fill-down {
+  from {
+    transform: scaleY(0);
   }
 }
