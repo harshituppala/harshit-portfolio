@@ -2,16 +2,10 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { capeSpearNow } from "../lib/sun";
 
 /*
-  The Cape Spear light, seen side on from the sea.
-
-  The real light shows three white flashes every fifteen seconds. Here that
-  is three beams set 72 degrees apart on a lens turning once every fifteen
-  seconds, so the lamp flashes three times, three seconds apart, whenever the
-  beams swing past the viewer. While Kelp is looking for an answer the
-  lens turns faster, and once an answer lands one beam swings round and holds
-  on it for a few seconds before the light goes back to its usual turn.
+  Cape Spear's light: three beams on a lens turning every 15 seconds, so the
+  lamp flashes three times, three seconds apart. It spins faster while an
+  answer loads and holds on the answer for a few seconds when it lands.
 */
-
 export type BeamPhase = "idle" | "thinking" | "answered" | "error";
 
 export type BeamSignal = {

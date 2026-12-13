@@ -299,7 +299,6 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   });
   const plain = (color: string) => shaded(kit, color);
 
-  // Black back, white front, narrowing to a black collar under the chin.
   const body = ink(
     new THREE.Mesh(
       ellipsoid(kit, 5, [0.4, 0.55, 0.38], (p) =>
@@ -320,7 +319,6 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   tail.rotation.x = -2.2;
   bob.add(tail);
 
-  // Folded wings, long and pointed towards the tail.
   const wingGeometry = paint(new THREE.IcosahedronGeometry(1, 4), () => INK);
   {
     const position = wingGeometry.getAttribute("position");
@@ -366,7 +364,6 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   head.rotation.order = "YXZ";
   bob.add(head);
 
-  // Black crown and nape, pale grey face, black collar.
   const skull = ink(
     new THREE.Mesh(
       ellipsoid(kit, 5, [0.25, 0.25, 0.27], (p) =>
@@ -408,8 +405,7 @@ function makePuffin(kit: Kit, inked: boolean): Puffin {
   const eyeGeometry = new THREE.SphereGeometry(0.034, 16, 12);
   kit.geometries.push(eyeGeometry);
   const eyes: THREE.Mesh[] = [];
-  // Each eye has a thin red ring, a small dark horn above it and a grey
-  // groove running back from it, as real puffins do in summer.
+  // Red eye ring, the little horn above it and the groove behind it.
   const ringGeometry = new THREE.TorusGeometry(0.04, 0.008, 6, 18);
   const glintGeometry = new THREE.SphereGeometry(0.009, 8, 6);
   const glintMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff" });
@@ -520,9 +516,7 @@ function makeLedge(kit: Kit) {
       p.z = (p.z / spread) * radius;
     }
     position.setXYZ(i, p.x, p.y, p.z);
-    // Turf on top, a lip of darker grass, then rock.
-    // Layered rock, like the sandstone and shale along the coast here,
-    // with streaks of rust where water runs down.
+    // Turf, a darker lip, then layered rock with rust streaks.
     const band = Math.sin(p.y * 7 + Math.sin(angle * 3) * 0.8);
     c.set(
       top ? MOSS : depth < 0.06 ? MOSS_DARK : band > 0.35 ? ROCK : ROCK_DARK,
@@ -546,7 +540,6 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   ledge.receiveShadow = true;
   scene.add(ledge);
 
-  // The mound of turf with Kelp's burrow in it.
   const mound = outline(
     kit,
     new THREE.Mesh(
@@ -589,7 +582,6 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
     shaded(kit, "#ffffff"),
     tufts * 5,
   );
-  // Grass in a few greens, with the odd blade gone to straw in the wind.
   const grassColours = ["#4f6a43", "#5d7a4c", "#6f8a58", "#7c9461", "#a69b6a"];
   const bladeColour = new THREE.Color();
   const stems = new THREE.InstancedMesh(
@@ -647,7 +639,6 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   blades.receiveShadow = true;
   scene.add(blades, stems, blooms);
 
-  // Rocks at the edge of the ledge.
   for (let i = 0; i < 6; i++) {
     const angle = 0.2 + i * 0.55 + random() * 0.3;
     const r = ledgeRadius(angle) * 0.93;
@@ -673,7 +664,6 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
     scene.add(rock);
   }
 
-  // The sea, and islands out in the fog.
   const seaGeometry = new THREE.PlaneGeometry(60, 60, 48, 48);
   seaGeometry.rotateX(-Math.PI / 2);
   kit.geometries.push(seaGeometry);
@@ -728,10 +718,8 @@ function makeHabitat(kit: Kit, scene: THREE.Scene) {
   };
 }
 
-// Across the water, the way St. John's looks from the cliffs south of the
-// Narrows: Signal Hill with Cabot Tower on top, the gap of the Narrows, and
-// rows of brightly painted houses climbing the hill behind the harbour. The
-// colours are kept soft so the fog can take them.
+// St. John's from the cliffs south of the Narrows: Signal Hill, Cabot Tower
+// and the row houses. Colours are muted so the fog can take them.
 const HOUSE_COLOURS = [
   "#c44d3c",
   "#e0b13a",
@@ -841,7 +829,6 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   };
   for (let row = 0; row < 6 && n < count; row++) {
     const z = 0.95 - row * 0.3;
-    // Rows get shorter as they climb the hill.
     const span = 3.6 - row * 0.45;
     for (
       let x = 1.6;
@@ -864,7 +851,6 @@ function makeStJohns(kit: Kit, scene: THREE.Scene) {
   town.add(houses, roofs);
 }
 
-// A capelin: a small silver fish, dark blue along the back.
 function makeCapelin(kit: Kit) {
   const fish = new THREE.Group();
   const body = new THREE.Mesh(
@@ -886,15 +872,11 @@ function makeCapelin(kit: Kit) {
   return fish;
 }
 
-// Cape Spear, off to the south: a bare headland with the 1836
-// lighthouse, a square keeper's house with its lantern in the roof, and the
-// 1955 tower beside it that carries the working light. Its lamp flashes three
-// times every fifteen seconds, like the real one.
+// Cape Spear with the 1836 lighthouse and the 1955 tower. The lamp flashes
+// three times every fifteen seconds, like the real one.
 function makeCapeSpear(kit: Kit, scene: THREE.Scene) {
   const cape = new THREE.Group();
-  // Small and low on the left, so the lighthouse sits in open sea below the
-  // page title. Any bigger or further out and the tower ends up behind the
-  // header or above the top of the frame.
+  // Any bigger or further out and the tower hides behind the header.
   cape.position.set(-11.5, -2.9, -5.5);
   cape.rotation.y = 0.9;
   cape.scale.setScalar(0.5);
@@ -957,7 +939,6 @@ function makeCapeSpear(kit: Kit, scene: THREE.Scene) {
     cape.add(mesh);
   }
 
-  // The flash, as a soft glow drawn on top of the fog.
   const glowCanvas = document.createElement("canvas");
   glowCanvas.width = 64;
   glowCanvas.height = 64;
@@ -980,8 +961,7 @@ function makeCapeSpear(kit: Kit, scene: THREE.Scene) {
   kit.materials.push(glowMaterial);
   kit.textures.push(glowTexture);
   const glow = new THREE.Sprite(glowMaterial);
-  // The cape is drawn at half size, so the glow is scaled up to keep the
-  // flash easy to spot from the ledge.
+  // Scaled up because the cape is drawn at half size.
   glow.scale.setScalar(3.2);
   glow.position.copy(lamp.position);
   cape.add(glow);
@@ -1485,7 +1465,6 @@ export function createStage(
       hopY + waddle * Math.abs(Math.sin(state.walkPhase)) * 0.03;
     kelp.bob.rotation.z = waddle * Math.sin(state.walkPhase) * 0.09;
 
-    // What Kelp's head is doing.
     const atBurrow =
       state.mood === "thinking" && state.place === "ledge" && !state.walkTo;
     if (atBurrow) {
@@ -1537,7 +1516,6 @@ export function createStage(
           a.z + (to.z - a.z) * p,
         );
         capelin.rotation.set(t * 9, t * 5, 0);
-        // Look at the fish, not the cursor.
         const local = kelp.root.worldToLocal(capelin.position.clone());
         state.yawTarget = THREE.MathUtils.clamp(
           Math.atan2(local.x, local.z),
