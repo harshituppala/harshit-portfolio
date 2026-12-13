@@ -284,43 +284,6 @@ a:hover {
   }
 }
 
-/* On wide screens the hero is often taller than the window, which left the
-   headland below the fold. Pin it to the bottom of the first screen instead,
-   in the space to the right of the text. */
-@media (min-width: 75rem) {
-  .hero {
-    --land-h: clamp(10rem, 15vw, 17rem);
-  }
-
-  .coast {
-    position: absolute;
-    right: 0;
-    left: 0;
-    top: calc(100svh - var(--land-h) - 3.25rem);
-    margin: 0;
-  }
-
-  .coast-horizon {
-    left: auto;
-    width: calc(var(--land-h) * 600 / 214 + 10rem);
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 10rem);
-    mask-image: linear-gradient(to right, transparent, #000 10rem);
-  }
-
-  .coast-caption {
-    top: calc(100% + 0.5rem);
-    right: var(--gutter);
-    bottom: auto;
-    left: auto;
-    max-width: 24rem;
-    text-align: right;
-  }
-
-  .sea {
-    display: none;
-  }
-}
-
 .ask-log {
   display: grid;
   gap: 2.75rem;
@@ -825,6 +788,43 @@ a:hover {
   font-style: italic;
   line-height: 1.45;
   color: var(--slate);
+}
+
+/* On wide screens the hero is often taller than the window, which left the
+   headland below the fold. Pin it to the bottom of the first screen instead,
+   in the space to the right of the text. */
+@media (min-width: 75rem) {
+  .hero {
+    --land-h: clamp(10rem, 15vw, 17rem);
+  }
+
+  .coast {
+    position: absolute;
+    right: 0;
+    left: 0;
+    top: calc(100svh - var(--land-h) - 3.25rem);
+    margin: 0;
+  }
+
+  .coast-horizon {
+    left: auto;
+    width: calc(var(--land-h) * 600 / 214 + 10rem);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10rem);
+    mask-image: linear-gradient(to right, transparent, #000 10rem);
+  }
+
+  .coast-caption {
+    top: calc(100% + 0.5rem);
+    right: var(--gutter);
+    bottom: auto;
+    left: auto;
+    max-width: 24rem;
+    text-align: right;
+  }
+
+  .sea {
+    display: none;
+  }
 }
 
 /* CV sections */
