@@ -33,7 +33,7 @@
   --step-4: 3rem;
   --step-5: 4.5rem;
 
-  --page: 88rem;
+  --page: 96rem;
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --land-h: clamp(9.5rem, 22vw, 20rem);
 
@@ -205,25 +205,37 @@ a:hover {
   max-width: 50rem;
 }
 
+.hero-body > .hero-intro {
+  max-width: none;
+}
+
 .hero-title {
   margin-left: -0.04em;
   font-family: var(--display);
-  font-size: clamp(4.5rem, 1.5rem + 9vw, 9rem);
+  font-size: clamp(3.4rem, 0.5rem + 10vw, 11rem);
   font-weight: 800;
   line-height: 0.82;
   letter-spacing: -0.005em;
 }
 
 .hero-lede {
-  max-width: 36rem;
+  max-width: 38rem;
   margin-top: 1.75rem;
   font-size: var(--step-2);
   line-height: 1.4;
 }
 
+.hero-ask-title {
+  margin-top: 2.25rem;
+  font-family: var(--display);
+  font-size: clamp(2rem, 1.25rem + 2vw, var(--step-4));
+  font-weight: 800;
+  line-height: 0.9;
+}
+
 .hero-ai {
   max-width: 36rem;
-  margin-top: 0.75rem;
+  margin-top: 0.6rem;
   color: var(--slate);
 }
 
@@ -244,6 +256,69 @@ a:hover {
 /* Ask Harshit */
 .ask {
   margin-top: 2.5rem;
+}
+
+/* A 1440x900 laptop shows about 790px once the browser's own bars are in,
+   which pushed the CV line below the fold. Tighten the hero on shorter
+   desktop screens only. */
+@media (min-width: 60rem) and (max-height: 56rem) {
+  .hero-body {
+    padding-top: 4rem;
+  }
+
+  .hero-title {
+    font-size: clamp(3.4rem, 0.5rem + 7.5vw, 8.5rem);
+  }
+
+  .hero-lede,
+  .hero-privacy {
+    margin-top: 1.25rem;
+  }
+
+  .hero-ask-title {
+    margin-top: 1.5rem;
+  }
+
+  .ask {
+    margin-top: 1.25rem;
+  }
+}
+
+/* On wide screens the hero is often taller than the window, which left the
+   headland below the fold. Pin it to the bottom of the first screen instead,
+   in the space to the right of the text. */
+@media (min-width: 75rem) {
+  .hero {
+    --land-h: clamp(10rem, 15vw, 17rem);
+  }
+
+  .coast {
+    position: absolute;
+    right: 0;
+    left: 0;
+    top: calc(100svh - var(--land-h) - 3.25rem);
+    margin: 0;
+  }
+
+  .coast-horizon {
+    left: auto;
+    width: calc(var(--land-h) * 600 / 214 + 10rem);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10rem);
+    mask-image: linear-gradient(to right, transparent, #000 10rem);
+  }
+
+  .coast-caption {
+    top: calc(100% + 0.5rem);
+    right: var(--gutter);
+    bottom: auto;
+    left: auto;
+    max-width: 24rem;
+    text-align: right;
+  }
+
+  .sea {
+    display: none;
+  }
 }
 
 .ask-log {
@@ -1209,18 +1284,13 @@ a:hover {
   }
 }
 
-/* On small screens the headland moves to the top, under the masthead, so
-   the light is part of the first screen and the beam crosses the title. */
+/* On small screens the headland drops below the questions, smaller, so it
+   never sits on top of the name. */
 @media (max-width: 48rem) {
   .coast {
     --land-h: 7.5rem;
-    order: -1;
     flex: none;
-    margin-top: 5.25rem;
-  }
-
-  .hero-body {
-    padding-top: 1.75rem;
+    margin-top: 1.5rem;
   }
 
   .sea {
