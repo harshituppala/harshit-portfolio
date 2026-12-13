@@ -205,18 +205,21 @@ export const experience = [
 
 // From the notes Ask Harshit answers from, so the page and the chat agree.
 export const outside = [
-  { title: "Motorcycles", text: "I love riding motorcycles." },
+  {
+    title: "Motorcycles",
+    text: "I love riding motorcycles, especially on a clear day out along the coast.",
+  },
   {
     title: "Guitar",
-    text: "I'm learning guitar to look after my creative side. It keeps reminding me that everything is hard until you start.",
+    text: "I'm teaching myself guitar. Being a beginner again keeps me patient with hard problems.",
   },
   {
     title: "French",
-    text: "I speak English, Telugu and Hindi, and understand Urdu and Punjabi. I'm learning French because I'm fascinated by Canadian culture.",
+    text: "I speak English, Telugu and Hindi, and understand Urdu and Punjabi. I'm learning French, since Canada works in two languages and I'd like to be comfortable in both.",
   },
   {
     title: "Training",
-    text: "Now that I'm graduating, I want to be more consistent about working out and see what I'm capable of.",
+    text: "I train to stay sharp. The consistency it takes carries over into everything else.",
   },
 ];
 

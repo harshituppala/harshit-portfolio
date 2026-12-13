@@ -67,12 +67,7 @@ export const passages: Passage[] = [
   {
     id: "guitar-1",
     topic: "Learning guitar",
-    text: "I'm learning guitar because I want to expand my horizons and look after my creative, artistic side. I think that's essential.",
-  },
-  {
-    id: "guitar-2",
-    topic: "Learning guitar",
-    text: "It also reminds me of something I try to keep in mind: everything is hard until you start, and with enough time, any challenge can be conquered.",
+    text: "I'm teaching myself guitar. Being a beginner again keeps me patient with hard problems.",
   },
   {
     id: "how-i-use-ai-1",
@@ -102,7 +97,7 @@ export const passages: Passage[] = [
   {
     id: "languages-2",
     topic: "Languages, and why I'm learning French",
-    text: "I'm learning French because I'm fascinated by Canadian culture. It felt like the obvious next language if I want the full Canadian experience, and I see that as a privilege.",
+    text: "I'm learning French. Canada works in two languages, and I'd like to be comfortable in both.",
   },
   {
     id: "lessons-1",
@@ -137,12 +132,12 @@ export const passages: Passage[] = [
   {
     id: "outside-work-1",
     topic: "Outside of work",
-    text: "I love riding motorcycles.",
+    text: "I love riding motorcycles, especially on a clear day out along the coast.",
   },
   {
     id: "outside-work-2",
     topic: "Outside of work",
-    text: "Now that I'm graduating, I want to be more consistent about working out and see what I'm capable of.",
+    text: "I train to stay sharp. The consistency it takes carries over into everything else.",
   },
   {
     id: "projects-1",
