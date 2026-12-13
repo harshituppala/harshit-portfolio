@@ -78,6 +78,7 @@ export default function App() {
           <a href="#work">Work</a>
           <a href="#experience">Experience</a>
           <a href="#contact">Contact</a>
+          <a href={import.meta.env.BASE_URL}>Kelp</a>
           <a href={profile.resume} {...external}>
             Résumé
           </a>
