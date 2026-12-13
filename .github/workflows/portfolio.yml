@@ -46,9 +46,17 @@ jobs:
         env:
           PORTFOLIO_BUCKET: ${{ vars.PORTFOLIO_BUCKET }}
         run: |
-          aws s3 sync dist/ "s3://$PORTFOLIO_BUCKET/" --exclude index.html --cache-control 'public,max-age=3600'
-          aws s3 cp dist/index.html "s3://$PORTFOLIO_BUCKET/index.html" --content-type 'text/html; charset=utf-8' --cache-control 'public,max-age=60'
+          aws s3 sync dist/ "s3://$PORTFOLIO_BUCKET/" --exclude index.html --exclude portfolio/index.html --cache-control 'public,max-age=3600'
+          page() { aws s3 cp "$1" "s3://$PORTFOLIO_BUCKET/$2" --content-type 'text/html; charset=utf-8' --cache-control 'public,max-age=60'; }
+          # Kelp is the front page. The Cape Spear page is served at /portfolio,
+          # /portfolio/ and /portfolio/index.html, since S3 has no folder index
+          # pages. aws s3 cp treats a trailing slash as a folder, so the
+          # /portfolio/ copy goes up with put-object.
+          page dist/index.html index.html
+          page dist/portfolio/index.html portfolio/index.html
+          page dist/portfolio/index.html portfolio
+          aws s3api put-object --bucket "$PORTFOLIO_BUCKET" --key portfolio/ --body dist/portfolio/index.html --content-type 'text/html; charset=utf-8' --cache-control 'public,max-age=60' > /dev/null
       - name: Refresh distribution
         env:
           DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
-        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/' '/index.html' '/social-preview.png' '/assets/Harshit_Uppala_Resume.pdf'
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/' '/index.html' '/portfolio' '/portfolio/' '/portfolio/index.html' '/social-card.png' '/assets/Harshit_Uppala_Resume.pdf'

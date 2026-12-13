@@ -78,6 +78,7 @@ export default function App() {
           <a href="#work">Work</a>
           <a href="#experience">Experience</a>
           <a href="#contact">Contact</a>
+          <a href={import.meta.env.BASE_URL}>Kelp</a>
           <a href={profile.resume} {...external}>
             Résumé
           </a>
@@ -95,19 +96,22 @@ export default function App() {
           <div className="hero-body">
             <div className="hero-intro">
               <h1 id="hero-title" className="hero-title">
-                Ask Harshit
+                Harshit Uppala
               </h1>
               <p className="hero-lede">
-                I&apos;m Harshit Uppala, a software developer in St.
-                John&apos;s, Newfoundland. I build AI systems on the cloud,
-                mostly agents and the checks that show whether their answers can
-                be trusted. I&apos;m graduating from Memorial University with a
-                degree in Computer Science this December.
+                A software developer in St. John&apos;s, Newfoundland. I build
+                AI systems on the cloud, mostly agents and the checks that show
+                whether their answers can be trusted. I&apos;m graduating from
+                Memorial University with a degree in Computer Science this
+                December.
               </p>
+              <h2 className="hero-ask-title">Ask Harshit</h2>
               <p className="hero-ai">
                 Ask the AI version of me about my work, my projects or life away
                 from the keyboard. It answers from what I&apos;ve told it about
-                myself and shows you where each answer came from.
+                myself and shows you where each answer came from. Or{" "}
+                <a href={import.meta.env.BASE_URL}>ask Kelp</a>, a puffin on a
+                clifftop who knows the same notes.
               </p>
             </div>
 
@@ -174,7 +178,10 @@ export default function App() {
                   <ul className="project-links">
                     {project.links.map((link) => (
                       <li key={link.href}>
-                        <a href={link.href} {...external}>
+                        <a
+                          href={link.href}
+                          {...(link.href.startsWith("http") ? external : {})}
+                        >
                           {link.label}
                         </a>
                       </li>

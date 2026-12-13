@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ask as defaultTransport, MAX_QUESTION_LENGTH } from "../ask/client";
+import { askAs, MAX_QUESTION_LENGTH } from "../ask/client";
 import {
   AskError,
   type AskFailure,
@@ -10,10 +10,12 @@ import {
 } from "../ask/types";
 import type { BeamSignal } from "./Lighthouse";
 
+const askHarshit = askAs("harshit");
+
 const SUGGESTIONS = [
+  "How does CHAOSLAB check an AI's answers?",
+  "How does mcp-proxy stop prompt injection?",
   "What did you build at Zump?",
-  "Why did you pick computer science?",
-  "How do you feel about AI?",
   "What do you do outside work?",
 ];
 
@@ -64,7 +66,7 @@ function reveal(item: HTMLElement | undefined, form: HTMLElement | null) {
 export function AskHarshit({
   email,
   onSignal,
-  transport = defaultTransport,
+  transport = askHarshit,
 }: {
   email: string;
   onSignal: (signal: BeamSignal) => void;

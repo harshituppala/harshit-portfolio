@@ -32,15 +32,20 @@ export const passages: Passage[] = [
   {
     id: "experience-1",
     topic: "Work experience",
-    text: "My main software job so far was with Zump, a local ride-share and cab service in St. John's. I worked with them on contract from January to September 2025, helping build and maintain the iOS and Android app.",
+    text: "My main software job so far was with Zump, a local ride-share and cab service in St. John's. I worked with them on contract from January to September 2025, building and maintaining their rider and driver apps for iOS and Android in Flutter and Dart.",
   },
   {
     id: "experience-2",
     topic: "Work experience",
-    text: "At Zump I also worked on surge pricing: the logic that adjusts fares when ride demand spikes.",
+    text: "At Zump I worked across most of the app: screens, the ride booking flow, the driver app, payments, maps and notifications. I also fixed bugs and helped ship releases. On the backend side I worked with Node.js, Firebase and AWS.",
   },
   {
     id: "experience-3",
+    topic: "Work experience",
+    text: "I also worked on surge pricing at Zump: the logic that adjusts fares when ride demand spikes.",
+  },
+  {
+    id: "experience-4",
     topic: "Work experience",
     text: "Outside software I've worked in retail, at Best Buy and before that with OSL Retail Services. Those jobs taught me to listen to what someone actually needs and explain technical things in plain language.",
   },
@@ -78,6 +83,16 @@ export const passages: Passage[] = [
     id: "how-i-use-ai-2",
     topic: "How I feel about AI and how I use it",
     text: "With coding agents and AI tools at my side, I have the confidence to take on anything and learn it, however complex, as long as I give it enough time.",
+  },
+  {
+    id: "kelp-1",
+    topic: "About Kelp, my puffin",
+    text: "Kelp is my pet puffin, at least on my website. It's an AI that knows a lot about me because of what I've told it, and it shows you where each answer came from. It isn't me, and when I haven't told it something, it says so.",
+  },
+  {
+    id: "kelp-2",
+    topic: "About Kelp, my puffin",
+    text: "Atlantic puffins are Newfoundland and Labrador's provincial bird, and every summer they nest on the islands in Witless Bay, just south of St. John's. That's why my website has one.",
   },
   {
     id: "languages-1",
