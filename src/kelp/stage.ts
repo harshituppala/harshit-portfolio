@@ -892,9 +892,12 @@ function makeCapelin(kit: Kit) {
 // times every fifteen seconds, like the real one.
 function makeCapeSpear(kit: Kit, scene: THREE.Scene) {
   const cape = new THREE.Group();
-  cape.position.set(-17, -2.9, -10);
+  // Small and low on the left, so the lighthouse sits in open sea below the
+  // page title. Any bigger or further out and the tower ends up behind the
+  // header or above the top of the frame.
+  cape.position.set(-11.5, -2.9, -5.5);
   cape.rotation.y = 0.9;
-  cape.scale.setScalar(1.6);
+  cape.scale.setScalar(0.5);
   scene.add(cape);
 
   const land = new THREE.Mesh(
@@ -977,7 +980,9 @@ function makeCapeSpear(kit: Kit, scene: THREE.Scene) {
   kit.materials.push(glowMaterial);
   kit.textures.push(glowTexture);
   const glow = new THREE.Sprite(glowMaterial);
-  glow.scale.setScalar(1.8);
+  // The cape is drawn at half size, so the glow is scaled up to keep the
+  // flash easy to spot from the ledge.
+  glow.scale.setScalar(3.2);
   glow.position.copy(lamp.position);
   cape.add(glow);
 
