@@ -1204,6 +1204,10 @@ a:hover {
   font-weight: 800;
   line-height: 1;
   overflow-wrap: anywhere;
+  /* At this size the default underline runs through the p and g. */
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.3em;
+  text-decoration-skip-ink: auto;
 }
 
 .contact-row {

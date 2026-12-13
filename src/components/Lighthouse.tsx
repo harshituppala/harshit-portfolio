@@ -211,9 +211,24 @@ export function BeamCanvas({
         const th = tw * 0.24;
         const offset = (s.drift * layer.speed * SCALE) % tw;
         target.globalAlpha = layer.alpha;
+        // Whole-pixel tiles that overlap by one pixel, sampled half a texel in
+        // from the edge. Fractional tile edges blend with transparent space
+        // and leave a faint vertical seam in the fog.
+        const sw = tex.width - 1;
+        const sh = tex.height - 1;
         for (let y = -th * layer.lift; y < h; y += th) {
           for (let x = -offset; x < w; x += tw) {
-            target.drawImage(tex, x, y, tw, th);
+            target.drawImage(
+              tex,
+              0.5,
+              0.5,
+              sw,
+              sh,
+              Math.floor(x),
+              Math.floor(y),
+              Math.ceil(tw) + 1,
+              Math.ceil(th) + 1,
+            );
           }
         }
       }
