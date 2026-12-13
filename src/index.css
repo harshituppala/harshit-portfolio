@@ -1540,7 +1540,7 @@ a:hover {
       transform-origin: top;
       animation: fill-down linear both;
       animation-timeline: --jobs;
-      animation-range: cover 20% cover 75%;
+      animation-range: cover 10% exit 0%;
     }
   }
 }
