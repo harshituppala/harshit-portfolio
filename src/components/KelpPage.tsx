@@ -26,22 +26,25 @@ const HELLO =
   "Hi, I'm Kelp, Harshit's puffin. I'm an AI, and I know a lot about him. Ask me anything, out loud or by typing.";
 
 const SUGGESTIONS = [
-  "Who are you, Kelp?",
   "What did Harshit build at Zump?",
-  "Why did he pick computer science?",
-  "What does he do outside work?",
+  "What does CHAOSLAB check?",
+  "How does mcp-proxy stop prompt injection?",
+  "Who are you, Kelp?",
 ];
 
 // Kelp offers one of these when someone taps it.
 const IDEAS = [
   ...SUGGESTIONS,
-  "How does he feel about AI?",
-  "What is he looking for in his first job?",
   "Tell me about ATLAS.",
+  "What is ZeroSheet?",
+  "What is he looking for in his first job?",
   "What went wrong on a project, and what did he learn?",
-  "What's his favourite language?",
-  "Why is there a puffin here?",
+  "How does he feel about AI?",
+  "Why did he pick computer science?",
   "What is he up to right now?",
+  "What's his favourite language?",
+  "What does he do outside work?",
+  "Why is there a puffin here?",
 ];
 
 // What Kelp says after each fish.

@@ -13,9 +13,9 @@ import type { BeamSignal } from "./Lighthouse";
 const askHarshit = askAs("harshit");
 
 const SUGGESTIONS = [
+  "How does CHAOSLAB check an AI's answers?",
+  "How does mcp-proxy stop prompt injection?",
   "What did you build at Zump?",
-  "Why did you pick computer science?",
-  "How do you feel about AI?",
   "What do you do outside work?",
 ];
 
