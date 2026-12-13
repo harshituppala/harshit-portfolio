@@ -12,6 +12,7 @@ import {
   certifications,
   education,
   experience,
+  outside,
   profile,
   projects,
   skills,
@@ -72,7 +73,7 @@ export default function App() {
 
       <header className="masthead">
         <a className="masthead-name" href="#home">
-          {profile.shortName}
+          Ask Harshit
         </a>
         <nav className="masthead-nav" aria-label="Main">
           <a href="#work">Work</a>
@@ -95,9 +96,15 @@ export default function App() {
           <BeamCanvas hero={heroRef} lamp={lampRef} signal={signal} />
           <div className="hero-body">
             <div className="hero-intro">
-              <h1 id="hero-title" className="hero-title">
-                Harshit Uppala
-              </h1>
+              <div className="hero-head">
+                <h1 id="hero-title" className="hero-title">
+                  {profile.shortName}
+                </h1>
+                <div className="hero-cape">
+                  <Coast lamp={lampRef} />
+                  <CoastCaption />
+                </div>
+              </div>
               <p className="hero-lede">
                 A software developer in St. John&apos;s, Newfoundland. I build
                 AI systems on the cloud, mostly agents and the checks that show
@@ -105,7 +112,6 @@ export default function App() {
                 Memorial University with a degree in Computer Science this
                 December.
               </p>
-              <h2 className="hero-ask-title">Ask Harshit</h2>
               <p className="hero-ai">
                 Ask the AI version of me about my work, my projects or life away
                 from the keyboard. It answers from what I&apos;ve told it about
@@ -131,8 +137,6 @@ export default function App() {
               as a PDF.
             </p>
           </div>
-          <Coast lamp={lampRef} />
-          <CoastCaption />
         </section>
 
         <section className="section" id="work" aria-labelledby="work-title">
@@ -273,6 +277,26 @@ export default function App() {
               </dl>
             </div>
           </div>
+        </section>
+
+        <section
+          className="section"
+          id="outside"
+          aria-labelledby="outside-title"
+        >
+          <div className="section-head">
+            <h2 id="outside-title" className="section-title">
+              Outside work
+            </h2>
+          </div>
+          <ul className="section-body outside">
+            {outside.map((item) => (
+              <li key={item.title}>
+                <h3 className="ledger-title">{item.title}</h3>
+                <p>{item.text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section

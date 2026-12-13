@@ -1,5 +1,5 @@
-// Sunrise from the standard sunrise equation, accurate to about a minute,
-// which is all a caption needs. https://en.wikipedia.org/wiki/Sunrise_equation
+// Sunrise and sunset from the standard sunrise equation, accurate to about
+// a minute, which is all a caption needs. https://en.wikipedia.org/wiki/Sunrise_equation
 
 export const CAPE_SPEAR = { lat: 47.5237, lng: -52.6195 };
 export const ST_JOHNS_TZ = "America/St_Johns";
@@ -16,8 +16,9 @@ function fromJulian(jd: number) {
   return new Date((jd - 2440587.5) * DAY_MS);
 }
 
-// Sunrise on the calendar day that contains `at`, at the given place.
-export function sunrise(at: Date, lat: number, lng: number): Date | null {
+// Sunrise and sunset on the calendar day that contains `at`, at the given
+// place. Null when the sun doesn't rise or set that day.
+function sunTimes(at: Date, lat: number, lng: number) {
   const n = Math.round(toJulian(at.getTime()) - J2000 + 0.0008);
   const meanSolarNoon = n - lng / 360;
   const m = (357.5291 + 0.98560028 * meanSolarNoon) % 360;
@@ -38,7 +39,10 @@ export function sunrise(at: Date, lat: number, lng: number): Date | null {
     (Math.cos(lat * rad) * cosDecl);
   if (cosHour < -1 || cosHour > 1) return null;
   const hour = Math.acos(cosHour) / rad;
-  return fromJulian(transit - hour / 360);
+  return {
+    rise: fromJulian(transit - hour / 360),
+    set: fromJulian(transit + hour / 360),
+  };
 }
 
 const clock = new Intl.DateTimeFormat("en-CA", {
@@ -51,18 +55,41 @@ export function formatStJohnsTime(date: Date) {
   return clock.format(date);
 }
 
-// Noon today in St. John's, so the sunrise lookup lands on the local date.
-function localNoon(now: Date) {
+// Noon on the St. John's calendar day `days` after today, so the lookup
+// lands on the local date.
+function localNoon(now: Date, days = 0) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
     timeZone: ST_JOHNS_TZ,
   }).format(now);
-  return new Date(`${parts}T15:00:00Z`);
+  return new Date(Date.parse(`${parts}T15:00:00Z`) + days * DAY_MS);
 }
 
-export function capeSpearSunriseToday(now = new Date()) {
-  const rise = sunrise(localNoon(now), CAPE_SPEAR.lat, CAPE_SPEAR.lng);
-  return rise ? formatStJohnsTime(rise) : null;
+// The caption under the headland: the time at Cape Spear and whether it's
+// light there.
+export function capeSpearNow(now = new Date()) {
+  // "a.m." already ends in a full stop.
+  const end = (text: string) => (text.endsWith(".") ? text : `${text}.`);
+  const { lat, lng } = CAPE_SPEAR;
+  const today = sunTimes(localNoon(now), lat, lng);
+  const time = formatStJohnsTime(now);
+  if (!today) return `It's ${time} there.`;
+  if (now < today.rise) {
+    return end(
+      `It's ${time} there, dark until sunrise at ${formatStJohnsTime(today.rise)}`,
+    );
+  }
+  if (now < today.set) {
+    return end(
+      `It's ${time} there. Sunset is at ${formatStJohnsTime(today.set)}`,
+    );
+  }
+  const tomorrow = sunTimes(localNoon(now, 1), lat, lng);
+  return tomorrow
+    ? end(
+        `It's ${time} there, dark until sunrise at ${formatStJohnsTime(tomorrow.rise)}`,
+      )
+    : `It's ${time} there.`;
 }

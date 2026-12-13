@@ -1,4 +1,9 @@
-import type { ComponentType } from "react";
+import {
+  useEffect,
+  useRef,
+  type ComponentType,
+  type CSSProperties,
+} from "react";
 
 /*
   One small diagram per project, drawn in the same thin line as the headland.
@@ -39,7 +44,11 @@ function Zerosheet() {
     <figure className="figure figure-retries">
       <div className="retries" aria-hidden="true">
         {Array.from({ length: 50 }, (_, i) => (
-          <span key={i} className={i === 0 ? "retry is-accent" : "retry"} />
+          <span
+            key={i}
+            className={i === 0 ? "retry is-accent" : "retry"}
+            style={{ "--i": i } as CSSProperties}
+          />
         ))}
       </div>
       <figcaption>
@@ -65,11 +74,22 @@ function McpProxy() {
           mcp-proxy
         </text>
         <text className="flow-small" x="152" y="72" textAnchor="middle">
-          signed token
+          checks each call
         </text>
-        <path className="flow-line" d="M66 60h46" />
-        <path className="flow-line" d="M192 52l34-32h18M192 60h52" />
-        <path className="flow-line is-accent" d="M192 68l34 32h18" />
+        <text className="flow-small" x="89" y="53" textAnchor="middle">
+          token
+        </text>
+        <path pathLength={1} className="flow-line" d="M66 60h46" />
+        <path
+          pathLength={1}
+          className="flow-line"
+          d="M192 52l34-32h18M192 60h52"
+        />
+        <path
+          pathLength={1}
+          className="flow-line is-accent"
+          d="M192 68l34 32h18"
+        />
         <text className="flow-label" x="250" y="24">
           Allowed
         </text>
@@ -126,6 +146,7 @@ function Aperture() {
           Anthropic
         </text>
         <path
+          pathLength={1}
           className="flow-line"
           d="M60 24l60 26M60 60h60M60 96l60-26M196 54l54-18M196 66l54 18"
         />
@@ -144,34 +165,47 @@ function Kelp() {
       <svg viewBox="0 0 320 120" aria-hidden="true">
         <g className="flow-box">
           <rect x="4" y="44" width="56" height="32" />
-          <rect x="96" y="44" width="62" height="32" />
-          <rect x="196" y="14" width="66" height="28" />
-          <rect x="196" y="78" width="66" height="28" />
+          <rect x="100" y="38" width="80" height="44" />
+          <rect x="230" y="14" width="74" height="28" />
+          <rect x="230" y="78" width="74" height="28" />
         </g>
         <text className="flow-label" x="32" y="64" textAnchor="middle">
           Visitor
         </text>
-        <text className="flow-label" x="127" y="64" textAnchor="middle">
+        <text className="flow-label" x="140" y="57" textAnchor="middle">
           Lambda
         </text>
-        <text className="flow-small" x="229" y="32" textAnchor="middle">
+        <text
+          className="flow-small is-accent"
+          x="140"
+          y="72"
+          textAnchor="middle"
+        >
+          checks quotes
+        </text>
+        <text className="flow-small" x="267" y="32" textAnchor="middle">
           Bedrock
         </text>
-        <text className="flow-small" x="229" y="96" textAnchor="middle">
+        <text className="flow-small" x="267" y="96" textAnchor="middle">
           Polly
         </text>
-        <path className="flow-line" d="M60 60h36M158 54l38-26M158 66l38 26" />
-        <path className="flow-line is-accent" d="M262 28h20v-16H48v32" />
-        <text className="flow-small is-accent" x="286" y="24">
-          quotes
+        <path
+          pathLength={1}
+          className="flow-line"
+          d="M60 54h40M180 52l50-24M180 68l50 24"
+        />
+        <path pathLength={1} className="flow-line is-accent" d="M100 68H60" />
+        <text className="flow-small" x="205" y="30" textAnchor="middle">
+          answer
         </text>
-        <text className="flow-small is-accent" x="286" y="36">
-          checked
+        <text className="flow-small" x="205" y="104" textAnchor="middle">
+          voice
         </text>
       </svg>
       <figcaption>
-        The model's answer only reaches the visitor if every quote is found in
-        my notes.
+        Lambda checks each quote against my notes before the answer goes back.
+        Quotes that don&apos;t match are dropped, and if none are left the
+        answer is &ldquo;I don&apos;t know&rdquo;.
       </figcaption>
     </figure>
   );
@@ -185,7 +219,32 @@ const figures: Record<string, ComponentType> = {
   aperture: Aperture,
 };
 
+// Plays each diagram once when it scrolls into view. Without JavaScript, or
+// with reduced motion, the diagram just shows finished.
 export function ProjectFigure({ id }: { id: string }) {
+  const ref = useRef<HTMLDivElement>(null);
   const Figure = figures[id];
-  return Figure ? <Figure /> : null;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.classList.add("will-reveal");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        el.classList.add("is-in");
+        observer.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return Figure ? (
+    <div ref={ref} className="reveal">
+      <Figure />
+    </div>
+  ) : null;
 }

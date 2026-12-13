@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { capeSpearSunriseToday } from "../lib/sun";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { capeSpearNow } from "../lib/sun";
 
 /*
   The Cape Spear light, seen side on from the sea.
@@ -112,7 +112,7 @@ function makeFogTextures() {
   };
 
   return {
-    shade: paint([75, 91, 102], 0.3),
+    shade: paint([75, 91, 102], 0.42),
     light: paint([255, 251, 238], 1.4),
   };
 }
@@ -323,9 +323,7 @@ export function BeamCanvas({
       }
 
       ctx.drawImage(beams, 0, 0);
-      ctx.globalAlpha = 0.6;
       ctx.drawImage(beams, 0, 0);
-      ctx.globalAlpha = 1;
       // Fog only shows its texture where the light catches it.
       scratchCtx.clearRect(0, 0, w, h);
       drawFog(scratchCtx, fog.light);
@@ -360,7 +358,7 @@ export function BeamCanvas({
       last = now;
 
       s.lit = Math.min(1, s.lit + dt / 1.4);
-      s.drift += dt * 9;
+      s.drift += dt * 16;
 
       if (s.holdAngle !== null) {
         if (now > s.holdUntil) {
@@ -595,14 +593,17 @@ export function Coast({ lamp }: { lamp: RefObject<SVGCircleElement> }) {
   const skyline = useMemo(() => smoothPath(PROFILE), []);
   const land = `${skyline} L600 214 L0 214 Z`;
   const shading = useMemo(hachures, []);
-  const sunrise = useMemo(() => capeSpearSunriseToday(), []);
+  const [status, setStatus] = useState(() => capeSpearNow());
+  useEffect(() => {
+    const timer = window.setInterval(() => setStatus(capeSpearNow()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <div className="coast">
       <span className="coast-horizon" aria-hidden="true" />
       <p className="coast-caption">
-        Cape Spear, the most easterly point in Canada.
-        {sunrise ? ` Sunrise there today: ${sunrise}` : ""}
+        Cape Spear, the most easterly point in Canada. {status}
       </p>
       <svg
         className="coast-land"

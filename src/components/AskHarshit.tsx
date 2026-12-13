@@ -13,10 +13,11 @@ import type { BeamSignal } from "./Lighthouse";
 const askHarshit = askAs("harshit");
 
 const SUGGESTIONS = [
-  "How does CHAOSLAB check an AI's answers?",
-  "How does mcp-proxy stop prompt injection?",
-  "What did you build at Zump?",
-  "What do you do outside work?",
+  "What did you get wrong, and how did you find out?",
+  "How do you keep an AI agent from doing something it shouldn't?",
+  "What does CHAOSLAB catch that a pass rate hides?",
+  "What did you work on at Zump?",
+  "What kind of team are you looking for?",
 ];
 
 type Exchange = {

@@ -122,7 +122,7 @@ export const projects: Project[] = [
     summary:
       "An assistant that answers questions about me from notes I've written. On this page it speaks as an AI version of me. On the front page it's Kelp, a 3D puffin on a clifftop outside St. John's that talks, takes spoken questions and goes for a swim.",
     finding:
-      "Every answer has to cite a note, and every quote is checked against that note before anyone sees it. A 75-question eval runs against the real model on each deploy and blocks it if grounding or refusal scores drop.",
+      "Every answer has to cite a note, and every quote is checked against that note before anyone sees it. A 79-question eval runs against the real model on each deploy and blocks it if grounding or refusal scores drop.",
     details: [
       "API Gateway and Lambda call Claude Haiku on Amazon Bedrock with the notes behind a cache point, and Amazon Polly reads Kelp's answers aloud.",
       "Terraform builds it all, GitHub Actions deploys it through an OIDC role with no stored keys, and throttling and a budget alarm keep the cost in check.",
@@ -200,6 +200,23 @@ export const experience = [
       "Top Walmart Mastercard seller in the Atlantic district.",
       "Handled activations, upgrades and account changes, and troubleshot device and service problems.",
     ],
+  },
+];
+
+// From the notes Ask Harshit answers from, so the page and the chat agree.
+export const outside = [
+  { title: "Motorcycles", text: "I love riding motorcycles." },
+  {
+    title: "Guitar",
+    text: "I'm learning guitar to look after my creative side. It keeps reminding me that everything is hard until you start.",
+  },
+  {
+    title: "French",
+    text: "I speak English, Telugu and Hindi, and understand Urdu and Punjabi. I'm learning French because I'm fascinated by Canadian culture.",
+  },
+  {
+    title: "Training",
+    text: "Now that I'm graduating, I want to be more consistent about working out and see what I'm capable of.",
   },
 ];
 
