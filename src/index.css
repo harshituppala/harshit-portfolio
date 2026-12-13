@@ -230,6 +230,7 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
+  align-items: last baseline;
   gap: 1.5rem 2.5rem;
 }
 
@@ -814,7 +815,7 @@ a:hover {
   }
 
   .hero-head {
-    margin-bottom: 3.25rem;
+    margin-bottom: 3.75rem;
   }
 }
 
@@ -1355,7 +1356,7 @@ a:hover {
   }
 
   .coast-caption {
-    max-width: 50%;
+    max-width: none;
     font-size: 0.8125rem;
   }
 
